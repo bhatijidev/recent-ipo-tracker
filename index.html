@@ -96,7 +96,7 @@ section{display:none}section.active{display:block}
 .fab{position:fixed;right:20px;bottom:20px;width:62px;height:62px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:34px;font-weight:300;box-shadow:0 14px 34px rgba(60,90,20,.35);z-index:60}
 .modalWrap{position:fixed;inset:0;background:rgba(20,30,10,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0}
 .modalWrap.open{display:flex}
-.modal{background:#fbfdf5;width:min(780px,100%);max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:24px;box-shadow:var(--shadow)}
+.modal{background:#fbfdf5;width:min(780px,100%);max-height:94vh;overflow-y:auto;overflow-x:hidden;border-radius:24px 24px 0 0;padding:24px;box-shadow:var(--shadow)}
 @media(min-width:700px){.modalWrap{align-items:center;padding:20px}.modal{border-radius:24px}}
 .modalHead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .modalHead h3{margin:0;font-size:24px;flex:1;letter-spacing:-.02em}
@@ -121,10 +121,25 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
 .inlineForm{background:#fff;border:1px solid rgba(190,210,150,.45);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
 .inlineForm h3{margin:0 0 14px;font-size:19px}
 .preview{font-weight:800;margin:12px 0;color:#33510a}
-.shareRow,.payRow{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;align-items:center;margin-bottom:8px}
-.shareRow{grid-template-columns:28px 1fr 100px}
+.shareRow{display:grid;grid-template-columns:28px 1fr 110px;gap:10px;align-items:center;margin-bottom:10px}
+.payRow{display:grid;grid-template-columns:minmax(0,1fr) 160px 42px;gap:10px;align-items:center;margin-bottom:12px}
+.payRow select,.payRow input{height:48px;padding:10px 12px}
+.payPartner,.payAmount,.sharePct,.presetPartnerName{height:48px}
+.shareCheck{width:20px;height:20px;accent-color:var(--green)}
+.amountWrap{position:relative}
+.amountWrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--muted);pointer-events:none}
+.amountWrap input{padding-left:30px;width:100%}
+.inlineAdd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
+.inlineAdd input{height:46px}
+.presetMissing{background:var(--pale);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.presetMissing .inlineAdd{margin:8px 0 0}
+.payModes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.payModes select{width:auto;min-width:150px;height:42px;padding:8px 12px;border-radius:999px;font-weight:700}
+.chip.activeMode{background:var(--green);color:#fff}
+.saveReason{color:var(--red);font-weight:800;font-size:13px;margin:8px 0;min-height:18px}
+@media(max-width:600px){.payRow{grid-template-columns:minmax(0,1fr) 124px 40px;gap:8px}.shareRow{grid-template-columns:28px 1fr 92px}}
 .shareRow input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
-.iconBtn{border:1px solid var(--line);background:#fff;border-radius:10px;height:42px;font-weight:900;color:var(--red)}
+.iconBtn{border:1px solid var(--line);background:#fff;border-radius:12px;height:48px;width:42px;font-weight:900;color:var(--red)}
 .netLine{background:#101408;color:#fff;border-radius:var(--radius);padding:20px;margin-bottom:13px;box-shadow:0 12px 30px rgba(20,30,10,.25)}
 .netLine .big{color:#cdeea4}
 .netLine .row{border-color:rgba(255,255,255,.16)}
@@ -217,6 +232,18 @@ const partnerName=id=>(S.partners.find(p=>p.id===id)||{}).name||"—";
 const holderName=id=>(S.holders.find(h=>h.id===id)||{}).name||"—";
 const ipoByName=n=>IPOS.find(i=>i.n===n);
 function ensurePartner(name){name=String(name||"").trim();if(!name)return null;let p=S.partners.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!p){p={id:uid(),name};S.partners.push(p)}return p}
+function equalPcts(n){n=Math.max(1,Math.round(num(n))||1);const base=Math.floor(10000/n)/100;const arr=Array(n).fill(base);arr[n-1]=round2(100-base*(n-1));return arr}
+function splitAmountByShares(total,shares){
+  const cents=Math.round(num(total)*100);let used=0;const out={};
+  (shares||[]).forEach((sh,i)=>{
+    let c=i===(shares.length-1)?cents-used:Math.floor(cents*num(sh.pct)/100);
+    if(c<0)c=0;used+=c;out[sh.partnerId]=(out[sh.partnerId]||0)+c/100;
+  });
+  return out;
+}
+function mergePayers(rows){const m={};for(const r of rows||[]){if(r&&r.partnerId&&num(r.amount)>0)m[r.partnerId]=round2((m[r.partnerId]||0)+num(r.amount))}
+  return Object.entries(m).map(([partnerId,amount])=>({partnerId,amount}))}
+
 function ensureHolder(name){name=String(name||"").trim();if(!name)return null;let h=S.holders.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!h){h={id:uid(),name};S.holders.push(h)}return h}
 const isActiveEntry=e=>e.status!=="notallotted"&&!(e.bank!==null&&e.bank!==undefined&&e.bank!=="");
 function entryProfit(e){return(e.bank===null||e.bank===undefined||e.bank==="")?null:round2(num(e.bank)-num(e.amount))}
@@ -438,8 +465,11 @@ function addAmountFormHTML(){
       <input id="dueIpoManual" placeholder="IPO name" style="display:none;margin-top:8px"></div>
       <div class="field"><label>Account Holder</label><select id="dueHolder">${S.holders.map(h=>`<option>${esc(h.name)}</option>`).join("")}<option value="__new">+ New account holder…</option></select>
       <input id="dueHolderNew" placeholder="Account holder name" style="display:none;margin-top:8px"></div>
-      <div class="field"><label>From</label><select id="dueFrom">${S.partners.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>
-      <div class="field"><label>To</label><select id="dueTo">${S.partners.map((p,i)=>`<option value="${p.id}" ${i===1?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="field"><label>From</label><select id="dueFrom">${S.partners.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}<option value="__new">+ Add new partner</option></select></div>
+      <div class="field"><label>To</label><select id="dueTo">${S.partners.map((p,i)=>`<option value="${p.id}" ${i===1?"selected":""}>${esc(p.name)}</option>`).join("")}<option value="__new">+ Add new partner</option></select></div>
+      <div class="field full"><label>Add Partner</label>
+        <div class="inlineAdd" style="margin:0"><input id="dueNewPartnerName" placeholder="New partner name">
+        <button class="btn small" data-action="add-due-partner" type="button">+ Add Partner</button></div></div>
       <div class="field"><label>Amount ₹</label><input id="dueAmount" type="number" min="0" placeholder="Amount"></div>
       <div class="field"><label>Note (Optional)</label><input id="dueNote" placeholder="e.g. Half share pending"></div>
     </div>
@@ -574,8 +604,8 @@ function ipoDetail(name){
     <div class="news"><h4>My suggestion</h4>${esc(i.reason||"—")}</div>
     <div class="cardBtns"><button class="btn" data-action="new-entry-ipo" data-name="${esc(i.n)}">Add Entry</button></div>`);
 }
-function shareRowsHTML(entry){
-  const shares=entry?entry.shares:[{partnerId:S.partners[0].id,pct:100}];
+function shareRowsHTML(entry,preserve){
+  const shares=preserve||(entry?entry.shares:[{partnerId:S.partners[0].id,pct:100}]);
   return S.partners.map(p=>{
     const sh=shares.find(s=>s.partnerId===p.id);
     return`<div class="shareRow"><input type="checkbox" class="shareCheck" data-id="${p.id}" ${sh?"checked":""}>
@@ -583,17 +613,114 @@ function shareRowsHTML(entry){
       <input type="number" class="sharePct" data-id="${p.id}" min="0" max="100" step="0.01" value="${sh?sh.pct:""}" placeholder="%"></div>`;
   }).join("");
 }
-function payRowHTML(pay){
+function currentShares(){
+  return $$(".shareCheck").filter(c=>c.checked).map(c=>({partnerId:c.dataset.id,
+    pct:num((document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`)||{}).value)})).filter(s=>s.pct>0);
+}
+function payerOptionsHTML(selectedId,usedIds){
+  return S.partners.map(p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""} ${usedIds&&usedIds.includes(p.id)&&p.id!==selectedId?"disabled":""}>${esc(p.name)}</option>`).join("")
+    +`<option value="__new">+ Add new partner</option>`;
+}
+function payRowHTML(pay,manual){
   pay=pay||{partnerId:S.partners[0].id,amount:""};
-  return`<div class="payRow"><select class="payPartner">${S.partners.map(p=>`<option value="${p.id}" ${p.id===pay.partnerId?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
-    <input type="number" class="payAmount" min="0" placeholder="₹" value="${pay.amount??""}">
-    <button class="iconBtn" data-action="remove-pay-row" type="button">×</button></div>`;
+  return`<div class="payRow" data-manual="${manual?1:0}"><select class="payPartner">${payerOptionsHTML(pay.partnerId,null)}</select>
+    <div class="amountWrap"><span>₹</span><input type="number" class="payAmount" min="0" step="0.01" placeholder="Amount" value="${pay.amount??""}"></div>
+    <button class="iconBtn" data-action="remove-pay-row" type="button" aria-label="Remove payer">×</button></div>`;
+}
+function refreshPayOptions(){
+  const rows=$$(".payRow");const used=rows.map(r=>r.querySelector(".payPartner").value);
+  rows.forEach(r=>{const sel=r.querySelector(".payPartner");const cur=sel.value;
+    sel.innerHTML=payerOptionsHTML(cur,used);sel.value=cur;});
+  const btn=$("#addPayBtn");
+  if(btn){const unused=S.partners.filter(p=>!used.includes(p.id));
+    btn.disabled=!unused.length;btn.style.display=unused.length?"":"none";}
+}
+function refreshFullPayerOptions(keep){
+  const sel=$("#fullPayerSelect");if(!sel)return;
+  const cur=keep||sel.value||(currentShares()[0]||{}).partnerId||S.partners[0].id;
+  sel.innerHTML=S.partners.map(p=>`<option value="${p.id}" ${p.id===cur?"selected":""}>${esc(p.name)}</option>`).join("");
+  sel.value=S.partners.some(p=>p.id===cur)?cur:S.partners[0].id;
+}
+function setPayMode(mode){
+  const wrap=$("#payRows");if(wrap)wrap.dataset.mode=mode;
+  $$("[data-paymode]").forEach(b=>b.classList.toggle("activeMode",b.dataset.paymode===mode));
+}
+function autoFillPayment(force){
+  const wrap=$("#payRows");if(!wrap)return;
+  const total=num(($("#eAmount")||{}).value),shares=currentShares();
+  if(!shares.length)return;
+  const amounts=splitAmountByShares(total,shares);
+  if(force||wrap.dataset.mode==="split"||!$$(".payRow").some(r=>r.dataset.manual==="1")){
+    wrap.innerHTML=shares.map(sh=>payRowHTML({partnerId:sh.partnerId,amount:amounts[sh.partnerId]??0},false)).join("");
+    setPayMode("split");
+  }else{
+    // respect manually edited rows; auto rows follow their share amount
+    $$(".payRow").forEach(r=>{
+      if(r.dataset.manual!=="1"){
+        const pid=r.querySelector(".payPartner").value;
+        if(amounts[pid]!==undefined)r.querySelector(".payAmount").value=amounts[pid];
+      }
+    });
+  }
+  refreshPayOptions();updateEntryPreview();
+}
+function fullByOne(payerId){
+  const wrap=$("#payRows");if(!wrap)return;
+  const total=num(($("#eAmount")||{}).value);
+  const pid=payerId||($("#fullPayerSelect")||{}).value||(currentShares()[0]||{}).partnerId||S.partners[0].id;
+  wrap.innerHTML=payRowHTML({partnerId:pid,amount:total},false);
+  setPayMode("full");refreshFullPayerOptions(pid);refreshPayOptions();updateEntryPreview();
+}
+function updateEntryPreview(){
+  if(!$("#shareTotal"))return;
+  const shares=currentShares(),total=shares.reduce((s,x)=>s+x.pct,0);
+  $("#shareTotal").textContent="Share total: "+round2(total)+"%"+(Math.abs(total-100)>0.01?" — 100% hona chahiye":" ✓");
+  const paid=$$(".payAmount").reduce((s,i)=>s+num(i.value),0),amt=num(($("#eAmount")||{}).value);
+  $("#payPreview").textContent="Paid "+inr2(paid)+" / Amount "+inr2(amt)
+    +(amt-paid>0.005?" · "+inr2(amt-paid)+" pending":amt-paid<-0.005?" · "+inr2(paid-amt)+" extra":" ✓");
+  let reason="";
+  if(!shares.length)reason="Kam se kam ek partner select karo";
+  else if(Math.abs(total-100)>0.01)reason="Share total 100% karo, tabhi save hoga";
+  else if(amt<=0)reason="Amount ₹0 se zyada likho";
+  const btn=$("#saveEntryBtn");if(btn)btn.disabled=!!reason;
+  const r=$("#saveReason");if(r)r.textContent=reason;
+  refreshPayOptions();
+}
+function refreshShareAndPay(preserveShares){
+  const rows=$("#shareRows");if(rows)rows.innerHTML=shareRowsHTML(null,preserveShares||currentShares());
+  refreshFullPayerOptions();refreshPayOptions();updateEntryPreview();
+}
+function addPartnerInline(name){
+  const p=ensurePartner(name);if(!p)return null;
+  save();refreshShareAndPay();return p;
+}
+function applySharePreset(n){
+  n=Math.max(1,Math.round(num(n))||1);
+  if(S.partners.length<n){
+    const box=$("#presetMissing");if(!box)return;
+    const missing=n-S.partners.length;
+    box.style.display="block";box.dataset.n=n;
+    box.innerHTML=`<label>${n} partners ke liye ${missing} aur partner add karo</label>`
+      +Array.from({length:missing},(_,i)=>`<div class="inlineAdd"><input class="presetPartnerName" placeholder="Partner ${S.partners.length+i+1} name"><span></span></div>`).join("")
+      +`<button class="btn small" data-action="preset-add-apply" type="button">Add &amp; Apply ${n} partners</button>`;
+    const first=box.querySelector(".presetPartnerName");if(first)first.focus();
+    return;
+  }
+  const box=$("#presetMissing");if(box)box.style.display="none";
+  const checks=$$(".shareCheck");
+  let selected=checks.filter(c=>c.checked).slice(0,n);
+  if(selected.length<n)selected=[...selected,...checks.filter(c=>!selected.includes(c))].slice(0,n);
+  const pcts=equalPcts(n);
+  checks.forEach(c=>{const idx=selected.indexOf(c);c.checked=idx>=0;
+    document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value=idx>=0?pcts[idx]:"";});
+  autoFillPayment(false);updateEntryPreview();
 }
 function entryForm(entry,presetIpo){
   ui.editingEntry=entry?entry.id:null;
   const ipoNames=[...new Set([...IPOS.map(i=>i.n),...S.entries.map(e=>e.ipo)])];
   const selIpo=entry?entry.ipo:(presetIpo||ipoNames[0]);
   const ipo=ipoByName(selIpo);
+  const existingPay=entry&&entry.paidBy&&entry.paidBy.length?mergePayers(entry.paidBy):null;
   openModal(`<div class="modalHead"><h3>${entry?"Edit Entry":"New Entry"}</h3><button class="x" data-action="close-modal">×</button></div>
   <div class="formGrid">
     <div class="field"><label>Which IPO?</label><select id="eIpo">${ipoNames.map(n=>`<option ${n===selIpo?"selected":""}>${esc(n)}</option>`).join("")}<option value="__manual">Manual name…</option></select>
@@ -601,7 +728,7 @@ function entryForm(entry,presetIpo){
     <div class="field"><label>Whose account?</label><select id="eHolder">${S.holders.map(h=>`<option value="${h.id}" ${entry&&entry.holderId===h.id?"selected":""}>${esc(h.name)}</option>`).join("")}<option value="__new">+ New account holder…</option></select>
       <input id="eHolderNew" placeholder="Account holder name" style="display:none;margin-top:8px"></div>
     <div class="field"><label>Lots</label><input id="eLots" type="number" min="1" value="${entry?num(entry.lots)||1:1}"></div>
-    <div class="field"><label>Amount ₹</label><input id="eAmount" type="number" min="0" value="${entry?entry.amount:(ipo&&ipo.min?ipo.min:"")}"></div>
+    <div class="field"><label>Amount ₹</label><input id="eAmount" type="number" min="0" step="0.01" value="${entry?entry.amount:(ipo&&ipo.min?ipo.min:"")}"></div>
     <div class="field"><label>Allotment date</label><input id="eAllot" type="date" value="${entry?(entry.allotDate||""):(ipo&&ipo.allot?ipo.allot:"")}"></div>
     <div class="field"><label>Listing date</label><input id="eList" type="date" value="${entry?(entry.listDate||""):(ipo&&ipo.list?ipo.list:"")}"></div>
     <div class="field"><label>Status</label><select id="eStatus">
@@ -610,50 +737,102 @@ function entryForm(entry,presetIpo){
   </div>
   <h3 class="groupTitle">Share</h3>
   <div class="filters">
-    <button class="chip" data-action="share-preset" data-n="1">Fully mine</button>
-    <button class="chip" data-action="share-preset" data-n="2">2 partners</button>
-    <button class="chip" data-action="share-preset" data-n="3">3 partners</button>
-    <button class="chip" data-action="share-preset" data-n="4">4 partners</button>
+    <button class="chip" data-action="share-preset" data-n="1" type="button">Fully mine</button>
+    <button class="chip" data-action="share-preset" data-n="2" type="button">2 partners</button>
+    <button class="chip" data-action="share-preset" data-n="3" type="button">3 partners</button>
+    <button class="chip" data-action="share-preset" data-n="4" type="button">4 partners</button>
   </div>
+  <div class="presetMissing" id="presetMissing" style="display:none"></div>
   <div id="shareRows">${shareRowsHTML(entry)}</div>
+  <div class="inlineAdd">
+    <input id="inlinePartnerName" placeholder="New partner name">
+    <button class="btn small" data-action="add-partner-inline" type="button">+ Add Partner</button>
+  </div>
   <div class="hint" id="shareTotal"></div>
   <h3 class="groupTitle">Payment</h3>
-  <div id="payRows">${(entry&&entry.paidBy&&entry.paidBy.length?entry.paidBy:[null]).map(payRowHTML).join("")}</div>
-  <button class="btn small soft" data-action="add-pay-row" type="button">+ Add payer</button>
+  <div class="payModes">
+    <button class="chip" data-action="pay-split" data-paymode="split" type="button">Split by share</button>
+    <button class="chip" data-action="pay-full" data-paymode="full" type="button">Fully by one</button>
+    <select id="fullPayerSelect" aria-label="Full payer"></select>
+    <button class="btn small soft" data-action="pay-autofill" type="button">Auto fill payment</button>
+  </div>
+  <div id="payRows" data-mode="${existingPay?"manual":"split"}">${existingPay?existingPay.map(p=>payRowHTML(p,true)).join(""):""}</div>
+  <div class="presetMissing" id="payNewPartner" style="display:none">
+    <label>New partner name</label>
+    <div class="inlineAdd"><input id="payNewPartnerName" placeholder="Partner name">
+    <button class="btn small" data-action="add-pay-partner" type="button">Add Partner</button></div>
+  </div>
+  <button class="btn small soft" id="addPayBtn" data-action="add-pay-row" type="button">+ Add payer</button>
   <div class="preview" id="payPreview"></div>
-  <div class="cardBtns"><button class="btn" data-action="save-entry">${entry?"Save Changes":"Add Entry"}</button>
+  <div class="saveReason" id="saveReason"></div>
+  <div class="cardBtns"><button class="btn" id="saveEntryBtn" data-action="save-entry">${entry?"Save Changes":"Add Entry"}</button>
   <button class="btn light" data-action="close-modal">Cancel</button></div>`);
-  const upd=()=>{
-    const total=$$(".shareCheck").filter(c=>c.checked).reduce((s,c)=>s+num(document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value),0);
-    $("#shareTotal").textContent="Share total: "+round2(total)+"%"+(Math.abs(total-100)>0.01?" — 100% hona chahiye":" ✓");
-    const paid=$$(".payAmount").reduce((s,i)=>s+num(i.value),0),amt=num($("#eAmount").value);
-    $("#payPreview").textContent="Paid "+inr(paid)+" / Amount "+inr(amt)+(amt-paid>0.005?" · "+inr(amt-paid)+" pending":amt-paid<-0.005?" · "+inr(paid-amt)+" extra":" ✓");
+  refreshFullPayerOptions();
+  if(existingPay){refreshPayOptions();updateEntryPreview()}
+  else autoFillPayment(true);
+  const modal=$("#modal");
+  modal.oninput=e=>{
+    const t=e.target;
+    if(t.classList&&t.classList.contains("payAmount")){
+      const row=t.closest(".payRow");if(row)row.dataset.manual="1";setPayMode("manual");
+    }else if(t.id==="eAmount"||t.classList&&(t.classList.contains("sharePct"))){
+      const mode=($("#payRows")||{}).dataset.mode;
+      if(mode==="full")fullByOne();else autoFillPayment(false);
+      return;
+    }
+    updateEntryPreview();
   };
-  $("#modal").addEventListener("input",upd);upd();
+  modal.onchange=e=>{
+    const t=e.target;
+    if(t.classList&&t.classList.contains("shareCheck")){
+      const mode=($("#payRows")||{}).dataset.mode;
+      if(mode!=="full")autoFillPayment(false);else updateEntryPreview();
+    }else if(t.classList&&t.classList.contains("payPartner")){
+      if(t.value==="__new"){
+        const box=$("#payNewPartner");box.style.display="block";
+        box.dataset.rowIndex=$$(".payRow").indexOf(t.closest(".payRow"));
+        $("#payNewPartnerName").focus();
+      }else{
+        const row=t.closest(".payRow");if(row)row.dataset.manual="1";setPayMode("manual");
+        refreshPayOptions();updateEntryPreview();
+      }
+    }else if(t.id==="fullPayerSelect"){
+      if(($("#payRows")||{}).dataset.mode==="full")fullByOne(t.value);
+    }
+  };
   $("#eIpo").addEventListener("change",e=>{
     $("#eIpoManual").style.display=e.target.value==="__manual"?"block":"none";
     const i=ipoByName(e.target.value);
     if(i){if(i.min)$("#eAmount").value=i.min*num($("#eLots").value||1);
       $("#eAllot").value=i.allot||"";$("#eList").value=i.list||"";}
-    upd();
+    if(($("#payRows")||{}).dataset.mode==="full")fullByOne();else autoFillPayment(false);
   });
   $("#eHolder").addEventListener("change",e=>{$("#eHolderNew").style.display=e.target.value==="__new"?"block":"none"});
   $("#eLots").addEventListener("input",()=>{
     const i=ipoByName($("#eIpo").value);
     if(i&&i.min)$("#eAmount").value=i.min*Math.max(1,num($("#eLots").value)||1);
-    upd();
+    if(($("#payRows")||{}).dataset.mode==="full")fullByOne();else autoFillPayment(false);
+  });
+  $("#inlinePartnerName").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-action="add-partner-inline"]').click()}
   });
 }
 function bindDueForm(){
   const form=$("#addAmountForm");if(!form)return;
   const upd=()=>{
     const ipoSel=$("#dueIpo"),holdSel=$("#dueHolder");
+    for(const selId of ["dueFrom","dueTo"]){
+      const sel=$("#"+selId);
+      if(sel&&sel.value==="__new"){form.dataset.partnerTarget=selId;const inp=$("#dueNewPartnerName");if(inp&&document.activeElement!==inp)inp.focus()}
+    }
     $("#dueIpoManual").style.display=ipoSel.value==="__manual"?"block":"none";
     $("#dueHolderNew").style.display=holdSel.value==="__new"?"block":"none";
     const ipo=ipoSel.value==="__manual"?($("#dueIpoManual").value||"—"):ipoSel.value;
     const holder=holdSel.value==="__new"?($("#dueHolderNew").value||"—"):holdSel.value;
     const amt=num($("#dueAmount").value);
-    $("#duePreview").textContent=amt>0?partnerName($("#dueFrom").value)+" to pay "+partnerName($("#dueTo").value)+" "+inr(amt)+" · "+ipo+" · "+holder+" account":"";
+    const fromOk=$("#dueFrom").value!=="__new",toOk=$("#dueTo").value!=="__new";
+    $("#duePreview").textContent=amt>0&&fromOk&&toOk?partnerName($("#dueFrom").value)+" to pay "+partnerName($("#dueTo").value)+" "+inr(amt)+" · "+ipo+" · "+holder+" account"
+      :(amt>0?"Partner add karo, fir amount add hoga":"");
   };
   form.addEventListener("input",upd);form.addEventListener("change",upd);upd();
 }
@@ -673,27 +852,57 @@ document.addEventListener("click",e=>{
   else if(a==="mark-status"){const en=S.entries.find(x=>x.id===id);if(en){en.status=el.dataset.status;save();render();toast(STATUS_LABEL[en.status])}}
   else if(a==="save-bank"){const en=S.entries.find(x=>x.id===id);const v=$("#bank-"+id).value;
     if(en){en.bank=v===""?null:num(v);if(en.bank!==null&&en.status==="allotted")en.status="listed";save();render();toast("Bank settlement saved")}}
-  else if(a==="share-preset"){
-    const n=Math.min(num(el.dataset.n),S.partners.length);
-    const checks=$$(".shareCheck");
-    let selected=checks.filter(c=>c.checked).slice(0,n);
-    if(selected.length<n)selected=checks.slice(0,n);
-    checks.forEach(c=>{c.checked=selected.includes(c);
-      document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value=c.checked?round2(100/n):""});
-    if(n===3&&selected[2])document.querySelector(`.sharePct[data-id="${selected[2].dataset.id}"]`).value=33.34;
-    $("#modal").dispatchEvent(new Event("input",{bubbles:true}));
+  else if(a==="share-preset")applySharePreset(el.dataset.n);
+  else if(a==="preset-add-apply"){
+    const box=$("#presetMissing"),n=num(box.dataset.n);
+    const names=$$(".presetPartnerName").map(i=>i.value.trim());
+    if(names.some(x=>!x)){toast("Partner name likho");const f=$$(".presetPartnerName").find(i=>!i.value.trim());if(f)f.focus()}
+    else{names.forEach(nm=>ensurePartner(nm));save();refreshShareAndPay();applySharePreset(n);toast("Partner added ✓")}
   }
-  else if(a==="add-pay-row"){$("#payRows").insertAdjacentHTML("beforeend",payRowHTML(null))}
-  else if(a==="remove-pay-row"){if($$(".payRow").length>1)el.closest(".payRow").remove()}
+  else if(a==="add-partner-inline"){
+    const inp=$("#inlinePartnerName");const p=addPartnerInline(inp.value);
+    if(!p){toast("Partner name likho");inp.focus()}
+    else{inp.value="";toast("Partner added: "+p.name)}
+  }
+  else if(a==="add-pay-partner"){
+    const inp=$("#payNewPartnerName");const p=ensurePartner(inp.value);
+    if(!p){toast("Partner name likho");inp.focus()}
+    else{
+      save();const box=$("#payNewPartner");const idx=num(box.dataset.rowIndex);
+      refreshShareAndPay();
+      const rows=$$(".payRow");const row=rows[idx]||rows[rows.length-1];
+      if(row){row.querySelector(".payPartner").value=p.id;row.dataset.manual="1";setPayMode("manual")}
+      box.style.display="none";inp.value="";refreshPayOptions();updateEntryPreview();toast("Partner added: "+p.name);
+    }
+  }
+  else if(a==="pay-split")autoFillPayment(true);
+  else if(a==="pay-autofill")autoFillPayment(true);
+  else if(a==="pay-full")fullByOne();
+  else if(a==="add-pay-row"){
+    const used=$$(".payRow").map(r=>r.querySelector(".payPartner").value);
+    const unused=S.partners.find(p=>!used.includes(p.id));
+    if(!unused){toast("Saare partner already payer me hain");refreshPayOptions()}
+    else{
+      const total=num(($("#eAmount")||{}).value);
+      const paid=$$(".payAmount").reduce((s,i)=>s+num(i.value),0);
+      $("#payRows").insertAdjacentHTML("beforeend",payRowHTML({partnerId:unused.id,amount:Math.max(0,round2(total-paid))},true));
+      setPayMode("manual");refreshPayOptions();updateEntryPreview();
+    }
+  }
+  else if(a==="remove-pay-row"){
+    if($$(".payRow").length>1){el.closest(".payRow").remove();setPayMode("manual");refreshPayOptions();updateEntryPreview()}
+  }
   else if(a==="save-entry"){
     const ipo=$("#eIpo").value==="__manual"?$("#eIpoManual").value.trim():$("#eIpo").value;
     if(!ipo)return toast("IPO name likho");
     let holderId=$("#eHolder").value;
     if(holderId==="__new"){const h=ensureHolder($("#eHolderNew").value);if(!h)return toast("Account holder name likho");holderId=h.id}
-    const shares=$$(".shareCheck").filter(c=>c.checked).map(c=>({partnerId:c.dataset.id,pct:num(document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value)})).filter(s=>s.pct>0);
+    const shares=currentShares();
     const total=shares.reduce((s,x)=>s+x.pct,0);
-    if(!shares.length||Math.abs(total-100)>0.01)return toast("Share total 100% karo");
-    const paidBy=$$(".payRow").map(r=>({partnerId:r.querySelector(".payPartner").value,amount:num(r.querySelector(".payAmount").value)})).filter(p=>p.amount>0);
+    if(!shares.length)return toast("Kam se kam ek partner select karo");
+    if(Math.abs(total-100)>0.01)return toast("Share total 100% karo, tabhi save hoga");
+    if($$(".payRow").some(r=>r.querySelector(".payPartner").value==="__new"))return toast("Pehle naya partner add karo");
+    const paidBy=mergePayers($$(".payRow").map(r=>({partnerId:r.querySelector(".payPartner").value,amount:num(r.querySelector(".payAmount").value)})));
     const amount=num($("#eAmount").value);if(amount<=0)return toast("Amount likho");
     const data={ipo,holderId,lots:Math.max(1,num($("#eLots").value)||1),amount,shares,paidBy,
       status:$("#eStatus").value,allotDate:$("#eAllot").value||null,listDate:$("#eList").value||null,
@@ -722,12 +931,30 @@ document.addEventListener("click",e=>{
     const f=$("#addAmountForm");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});
       const amt=$("#dueAmount");if(amt)setTimeout(()=>amt.focus(),450)}
   }
+  else if(a==="add-due-partner"){
+    const inp=$("#dueNewPartnerName");const p=ensurePartner(inp.value);
+    if(!p){toast("Partner name likho");if(inp)inp.focus()}
+    else{
+      save();
+      const form=$("#addAmountForm");const target=form?form.dataset.partnerTarget:null;
+      for(const selId of ["dueFrom","dueTo"]){
+        const sel=$("#"+selId);if(!sel)continue;
+        const cur=sel.value;
+        sel.innerHTML=S.partners.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")+`<option value="__new">+ Add new partner</option>`;
+        sel.value=selId===target||cur==="__new"&&selId==="dueTo"?p.id:(S.partners.some(x=>x.id===cur)?cur:S.partners[0].id);
+      }
+      if(inp)inp.value="";
+      if(form)form.dispatchEvent(new Event("input",{bubbles:true}));
+      toast("Partner added: "+p.name);
+    }
+  }
   else if(a==="add-due"){
     const ipo=$("#dueIpo").value==="__manual"?$("#dueIpoManual").value.trim():$("#dueIpo").value;
     let holder=$("#dueHolder").value;
     if(holder==="__new"){const h=ensureHolder($("#dueHolderNew").value);if(!h)return toast("Account holder name likho");holder=h.name}
     const fromId=$("#dueFrom").value,toId=$("#dueTo").value,amount=num($("#dueAmount").value);
     if(!ipo)return toast("IPO name likho");
+    if(fromId==="__new"||toId==="__new")return toast("Pehle naya partner add karo");
     if(fromId===toId)return toast("From aur To alag rakho");
     if(amount<=0)return toast("Amount likho");
     S.dues.push({id:uid(),ipo,holder,fromId,toId,amount,note:$("#dueNote").value.trim(),paid:false});
