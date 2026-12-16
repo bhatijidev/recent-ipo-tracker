@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recent IPO Tracker</title>
+<meta name="description" content="Recent IPO tracker with local partner ledger. Your hisaab stays in your own browser.">
+<style>
+:root{--bg:#f4f7ec;--card:#eef5dc;--card2:#e6f0cf;--ink:#17230f;--muted:#5c6b4c;--green:#4c7a12;--green2:#6da31f;--red:#c62828;--line:#d5e2b8;--white:#fff;--shadow:0 10px 30px rgba(60,90,20,.14);--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+header{position:sticky;top:0;z-index:50;background:rgba(244,247,236,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.head{max-width:1280px;margin:auto;padding:14px 16px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}.updated{font-size:12px;color:var(--muted);font-weight:600}
+.spacer{flex:1}.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--green);color:#fff;box-shadow:var(--shadow)}
+.btn:hover{background:#3f660e}.btn.light{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn.soft{background:var(--card2);color:var(--ink);box-shadow:none}
+.btn.danger{background:#fdecec;color:var(--red);box-shadow:none}.btn.small{padding:8px 13px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+nav{max-width:1280px;margin:auto;padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:700}
+.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}.tab .count{background:var(--green2);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:5px}
+main{max-width:1280px;margin:auto;padding:18px 16px 110px}section{display:none}section.active{display:block}
+.secHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}.secHead h2{margin:0;font-size:26px;letter-spacing:-.02em}
+.pill{background:#dff0bd;color:#33510a;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}@media(max-width:1050px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:20px}}
+.card{background:linear-gradient(180deg,#f2f8e2,var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 4px 16px rgba(60,90,20,.07)}
+.card h3{margin:0 0 8px;font-size:19px;line-height:1.2}.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;letter-spacing:.05em}
+.badge.apply{background:var(--green);color:#fff}.badge.skip{background:#e8e8e8;color:#555}.badge.sme{background:#fff3d6;color:#7a5200}.badge.rank{background:var(--ink);color:#fff}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(120,150,70,.16);font-size:14px}.row:last-child{border-bottom:0}
+.row span{color:var(--muted)}.row b{text-align:right}.big{font-size:24px;font-weight:900}.green{color:var(--green)}.red{color:var(--red)}
+.retail{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+.retail small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.retail b{font-size:22px;color:var(--green)}
+.cardBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;color:var(--muted);font-weight:600}
+.groupTitle{margin:22px 0 10px;font-size:19px}.fab{position:fixed;right:20px;bottom:20px;width:62px;height:62px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:34px;font-weight:300;box-shadow:0 14px 34px rgba(60,90,20,.35);z-index:60}
+.modalWrap{position:fixed;inset:0;background:rgba(20,30,10,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modalWrap.open{display:flex}.modal{background:#fbfdf5;width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px;box-shadow:var(--shadow)}
+@media(min-width:700px){.modalWrap{align-items:center;padding:20px}.modal{border-radius:24px}}
+.modalHead{display:flex;align-items:center;gap:12px;margin-bottom:14px}.modalHead h3{margin:0;font-size:23px;flex:1}.x{border:0;background:var(--card2);width:38px;height:38px;border-radius:50%;font-size:18px;font-weight:800}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.formGrid{grid-template-columns:1fr}}
+.field{margin-bottom:2px}.full{grid-column:1/-1}.hint{font-size:13px;color:var(--muted);font-weight:600}
+.detailGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}@media(max-width:600px){.detailGrid{grid-template-columns:1fr}}
+.news{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;white-space:pre-line;line-height:1.5;font-size:15px}
+.news h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.list{display:grid;gap:12px}.entryCard{background:linear-gradient(180deg,#f2f8e2,var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.entryTop{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.entryTop h3{margin:0;flex:1;font-size:20px}
+.status{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;background:#fff;border:1px solid var(--line)}
+.inlineForm{background:linear-gradient(180deg,#f2f8e2,var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.preview{font-weight:800;margin:10px 0}.shareRow,.payRow{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;align-items:center;margin-bottom:8px}
+.shareRow{grid-template-columns:28px 1fr 100px}.shareRow input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+.iconBtn{border:0;background:#fff;border:1px solid var(--line);border-radius:10px;height:42px;font-weight:900;color:var(--red)}
+.netLine{background:var(--ink);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:12px}.netLine .big{color:#cdeea4}
+.netLine .row{border-color:rgba(255,255,255,.18)}.netLine .row span{color:#d8e6c3}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="logo">₹</div>
+    <div><h1>Recent IPO Tracker</h1><div class="updated">Updated 16 Dec 2026 · Local data</div></div>
+    <div class="spacer"></div>
+    <button class="btn" data-action="new-entry">New Entry +</button>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+<main id="app"></main>
+<button class="fab" data-action="new-entry" aria-label="New Entry">+</button>
+<div class="modalWrap" id="modalWrap"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+<script>
+"use strict";
+const DATA_AS_OF="2026-12-16T11:48:16Z";
+const IPOS=[
+{n:"Anjali Labtech",bd:"mainboard",rank:1,open:"2026-12-18",close:"2026-12-22",allot:"2026-12-23",list:"2026-12-28",pl:512,ph:539,lot:27,min:14553,gmp:303,gp:56.22,ret:null,qib:null,nii:null,tot:null,v:"apply",biz:"Surat ki ye company lab-grown diamond ke liye MPCVD machines banati aur bechti hai.\nYe khud rough lab-grown diamonds ugati, polish karti aur unki jewellery bhi banati hai.",fin:["Revenue",[["FY24",223.19,90.06],["FY25",472.5,146.79],["FY26",615.51,200.92]]],growth:"IPO ka bada hissa MPCVD machines banane aur in-house rough diamond growing ke liye lagane mein jayega.\nKuch paisa corporate house banane aur borrowings chukane mein bhi lagega.",risk:"Diamond realisations girne ki baat kahi gayi hai, isliye high profitability bani rahegi ya nahi, ye risk hai. Valuation bhi zyada batayi gayi hai.",reason:"Apply karo — GMP +56.2% strong hai, listing gain ka chance acha hai. Abhi open nahi hua, last day subscription dekh ke final karo. Profit FY24 ₹90 cr → FY26 ₹201 cr, growth achi hai."},
+{n:"Carlsberg India",bd:"mainboard",rank:2,open:"2026-12-17",close:"2026-12-21",allot:"2026-12-22",list:"2026-12-24",pl:404,ph:425,lot:35,min:14875,gmp:90,gp:21.18,ret:null,qib:null,nii:null,tot:null,v:"apply",biz:"Company beer banati hai aur alcoholic beverages ke business mein hai. Iske brands mein Carlsberg, Tuborg aur 1664 Blanc shamil hain.",fin:["Net revenue",[["FY24",2961.94,321.02],["FY25",3438,437.94],["FY26",3891.96,534.51]]],growth:"Badhta volume, premium beer ka behtar mix aur bada addressable market growth ke points bataye gaye hain.\nCompany ka market share bhi majboot bataya gaya hai.",risk:"IPO poora OFS hai, isliye company ko koi naya paisa nahi milega. Valuation bhi rich batayi gayi hai.",reason:"Apply karo — GMP +21.2% strong hai, listing gain ka chance acha hai. Abhi open nahi hua, last day subscription dekh ke final karo. Profit FY24 ₹321 cr → FY26 ₹535 cr, growth achi hai."},
+{n:"Sillverton Industries",bd:"mainboard",open:"2026-12-16",close:"2026-12-18",allot:"2026-12-21",list:"2026-12-23",pl:68,ph:72,lot:208,min:14976,gmp:6,gp:8.3,ret:0.59,qib:0.75,nii:1.68,tot:1.09,v:"skip",biz:"Company writing aur printing paper, kraft paper, cupstock aur packaging paper banati hai. Yeh paper sector ki company hai.",fin:["Revenue",[["FY24",879.59,88.6],["FY25",998.4,104],["FY26",1036.21,101.57]]],growth:"Packaging paper ki demand e-commerce aur food-beverage se badhne ki baat kahi gayi hai.\nCapacity January 2026 mein badhkar 3.6 lakh tonne saalana ho gayi hai.\nIPO ka paisa debt repayment aur existing facilities ke capex mein lagega.",risk:"Company ke khilaf CCI investigation jaari batayi gayi hai, jo ek bada risk hai.",reason:"Skip karo — GMP +8.3% kamzor hai, listing gain ka chance kam hai. Retail sirf 0.59x bhara hai. Profit FY24 ₹89 cr → FY26 ₹102 cr, growth achi hai. Company ke khilaf CCI investigation jaari batayi gayi hai, jo ek bada risk hai."},
+{n:"Ujin Pharma",bd:"mainboard",open:"2026-12-17",close:"2026-12-21",allot:"2026-12-22",list:"2026-12-24",pl:145,ph:153,lot:90,min:13770,gmp:5,gp:3.27,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Ye Mumbai ki chemical distribution company hai jo solvents, specialty chemicals, acids, monomers, pharma raw materials aur nutraceuticals bechti hai.\nSubsidiary ke through solvent recycling aur printing chemicals ka kaam bhi hota hai.",fin:["Revenue",[["FY24",1490.9,16.01],["FY25",1628.83,14.29],["FY26",2194.33,45.16]]],growth:"IPO ke paise se Altra Agro-Chem aur Altra Pharma-Chem mein stake 26% se badhakar 51% karne ka plan hai.\nIsse company manufacturing aur backward integration ki taraf badhna chahti hai.",risk:"Margins bahut patle hain aur operating cash flow negative bataya gaya hai. Supplier aur geographic concentration bhi risk hai.",reason:"Skip karo — GMP +3.3% kamzor hai, listing gain ka chance kam hai. Profit FY24 ₹16 cr → FY26 ₹45 cr, growth achi hai. Margins bahut patle hain aur operating cash flow negative bataya gaya hai. Supplier aur geographic concentration bhi risk hai."},
+{n:"APPL Containers",bd:"mainboard",open:"2026-12-17",close:"2026-12-21",allot:"2026-12-22",list:"2026-12-24",pl:774,ph:819,lot:18,min:14742,gmp:26,gp:3.17,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Company Gujarat ke Bhavnagar mein shipping containers banati hai. Yeh containers ki manufacturing aur leasing se jude orders par kaam karti hai.",fin:["Total Revenue",[["FY24",243.94,26.19],["FY25",325.82,51.92],["FY26",117.56,15.74]]],growth:"Company ki production capacity FY24 ke 10,000 containers se badhkar FY25 mein 15,000 containers ho gayi hai. Iske paas manufacturing aur leasing ke pending orders bhi hain.",risk:"FY26 mein revenue 63.92% gir gaya aur top 10 customers se 69.87% revenue aaya, isliye customer concentration bada risk hai.",reason:"Skip karo — GMP +3.2% kamzor hai, listing gain ka chance kam hai. Profit FY24 ₹26 cr → FY26 ₹16 cr, profit ghat raha hai. FY26 mein revenue 63.92% gir gaya aur top 10 customers se 69.87% revenue aaya, isliye customer concentration bada risk hai."},
+{n:"Svatantra Microfin",bd:"mainboard",open:"2026-12-16",close:"2026-12-18",allot:"2026-12-21",list:"2026-12-23",pl:104,ph:110,lot:136,min:14960,gmp:1,gp:0.9,ret:0.11,qib:1.13,nii:0.05,tot:0.39,v:"skip",biz:"Company ek NBFC-MFI hai jo khaas taur par mahilaon ko microfinance loans deti hai. Yeh affordable housing loans bhi deti hai.",fin:["Revenue from operations",[["FY24",2429.2,345.1],["FY25",3441,445.4],["FY26",4120.9,649.4]]],growth:"AUM March 2024 ke ₹16,471.6 crore se badhkar September 2026 mein ₹25,932.7 crore ho gaya. Loan losses kam hone se profit mein bhi sudhaar aaya hai.",risk:"RBI inspection mein borrower ke karz ki jaanch mein kamiyan mili batayi gayi hain.",reason:"Skip karo — GMP +0.9% kamzor hai, listing gain ka chance kam hai. Retail sirf 0.11x bhara hai. Profit FY24 ₹345 cr → FY26 ₹649 cr, growth achi hai. RBI inspection mein borrower ke karz ki jaanch mein kamiyan mili batayi gayi hain."},
+{n:"Hotel Polo Towers",bd:"mainboard",open:"2026-12-17",close:"2026-12-21",allot:null,list:"2026-12-24",pl:255,ph:268,lot:55,min:14740,gmp:0,gp:0,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Company Northeast, East aur North India mein Polo aur Max brand ke upscale aur midscale hotels aur resorts chalati hai.\nIske paas 8 operational hotels/resorts, cafes, restaurants, banqueting aur events ka business hai.",fin:["Revenue",[["FY24",89.93,12],["FY25",117.97,22.09],["FY26",131.26,21.67]]],growth:"IPO ke fresh paise se naye aur upgraded hotels par kharch hoga, jisme Dimapur ka 125-room hotel bhi hai.\nKuch paisa subsidiaries ke capex aur debt repayment mein bhi lagega.",risk:"Company ko SFIO, ED aur CBI se regulatory notices/investigations ka saamna bataya gaya hai. Valuation bhi FY26 profit ke hisaab se bahut zyada batayi gayi hai.",reason:"Skip karo — GMP 0.0% kamzor hai, listing gain ka chance kam hai. Profit FY24 ₹12 cr → FY26 ₹22 cr, growth achi hai. Company ko SFIO, ED aur CBI se regulatory notices/investigations ka saamna bataya gaya hai. Valuation bhi FY26 profit ke hisaab se bahut zyada batayi gayi hai."},
+{n:"NDR InvIT Trust",bd:"mainboard",open:"2026-12-18",close:"2026-12-22",allot:null,list:null,pl:144,ph:145,lot:103,min:14935,gmp:0,gp:0,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Ye ek InvIT hai jo India bhar mein warehouses aur industrial parks ka malik hai aur unhe chalata hai.\nIske paas 103 warehouses, 43 industrial parks aur lease rental se aane wali income hai.",fin:["Revenue",[["FY24",42.72,18.41],["FY25",324.11,136.73],["FY26",420.24,113.4]]],growth:"IPO ke paise se do warehousing businesses khareedne ka plan hai.\nSponsor ke completed aur leased assets aur ROFO pipeline se portfolio badhne ki baat kahi gayi hai.",risk:"Zameen ki keemat lease rates se zyada tezi se badhi hai, jisse acquisition returns par dabav bataya gaya hai. FY26 mein profit bhi pehle saal se gira hai.",reason:"Skip karo — GMP 0.0% kamzor hai, listing gain ka chance kam hai. Profit FY24 ₹18 cr → FY26 ₹113 cr, growth achi hai. Zameen ki keemat lease rates se zyada tezi se badhi hai, jisse acquisition returns par dabav bataya gaya hai. FY26 mein profit bhi pehle saal se gira hai."},
+{n:"Supreet Chemicals",bd:"mainboard",open:"2026-12-22",close:"2026-12-24",allot:null,list:null,pl:null,ph:null,lot:null,min:null,gmp:null,gp:null,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Vapi ki ye company textiles, pharma aur agrochemicals ke liye specialty chemical intermediates banati hai.\nIske 3 plants hain aur aromatic amines, amino phenols aur other specialties jaise products hain.",fin:["Revenue",[["FY24",239.76,25.59],["FY25",362.55,51.92],["FY26",407.29,58.22]]],growth:"IPO ka paisa Vapi mein chauthe greenfield plant aur capacity badhane mein lagega.\nKuch paisa debt repayment mein bhi jayega, aur products aur customers badhe hain.",risk:"Business cyclical bataya gaya hai aur top 10 customers se revenue ka bada hissa aata tha. Expansion ke liye borrowings bhi kaafi badhi hain.",reason:"Skip karo — GMP data nahi mila. Profit FY24 ₹26 cr → FY26 ₹58 cr, growth achi hai. Business cyclical bataya gaya hai aur top 10 customers se revenue ka bada hissa aata tha. Expansion ke liye borrowings bhi kaafi badhi hain."},
+{n:"Dasra Healthcare",bd:"sme",open:"2026-12-15",close:"2026-12-17",allot:"2026-12-18",list:"2026-12-22",pl:184,ph:194,lot:600,min:232800,gmp:25,gp:12.89,ret:0.23,qib:3.76,nii:1.03,tot:0.48,v:"skip",biz:"Company Rajasthan ke Bhilwara mein multi-speciality hospital chalati hai. Yeh ek regional healthcare services provider hai.",fin:["Revenue",[["FY24",46.12,10.62],["FY25",51.1,11.29],["FY26",62.25,15.22]]],growth:"IPO ke paise se ₹26 crore bank loan repayment, ₹11.80 crore medical equipment aur ₹10.28 crore hospital renovation ka plan hai. ₹6 crore working capital ke liye bhi rakha gaya hai.",risk:"Company par 5.47 crore rupaye ki income tax demand poori tarah outstanding batayi gayi hai.",reason:"Skip karo — SME hai, min ₹2,32,800 lagta hai, paisa zyada block hoga. GMP +12.9%. Profit FY24 ₹11 cr → FY26 ₹15 cr, growth achi hai."},
+{n:"Meta Tech Ventures",bd:"sme",open:"2026-12-15",close:"2026-12-17",allot:"2026-12-18",list:"2026-12-22",pl:77,ph:77,lot:1600,min:246400,gmp:8,gp:10.39,ret:4.08,qib:0,nii:5.39,tot:4.73,v:"skip",biz:"Company EdTech sector mein kaam karti hai.",fin:["Revenue",[["FY24",5.42,0.1],["FY25",10.1,1.24],["FY26",14.87,4.18]]],growth:"IPO ke paise se Noida aur Lucknow mein offices, recording studios aur IT equipment par ₹9.51 crore capex ka plan hai. LeminAi ke paying customers FY25 mein 297 se badhkar FY26 mein 1,071 hue hain.",risk:"Customer aur geographic concentration, Study At Home revenue mein girawat aur naye LeminAi business par zyada nirbharta risk bataye gaye hain.",reason:"Skip karo — SME hai, min ₹2,46,400 lagta hai, paisa zyada block hoga. GMP +10.4%. Profit FY24 ₹0 cr → FY26 ₹4 cr, growth achi hai."},
+{n:"Alps Digital Devices",bd:"sme",open:"2026-12-15",close:"2026-12-17",allot:"2026-12-18",list:"2026-12-22",pl:112,ph:118,lot:1200,min:283200,gmp:0,gp:0,ret:0.32,qib:4.5,nii:0.59,tot:1.57,v:"skip",biz:"Company smartphones aur digital devices distribute karti hai. Iska kaam khaas taur par Kerala, Tamil Nadu aur Puducherry mein hai, aur yeh Apple-authorised distributor hai.",fin:["Revenue",[["FY24",587.05,6.59],["FY25",684.76,7.77],["FY26",1159.36,16.53]]],growth:"South India digital devices market ke badhne ki baat industry report mein kahi gayi hai.\nIPO ka zyada paisa working capital mein lagega, jo badhte business ko support karega.",risk:"Saara revenue ek hi brand ke products se aata hai aur margins patle hain, isliye ek brand par nirbharta bada risk hai.",reason:"Skip karo — SME hai, min ₹2,83,200 lagta hai, paisa zyada block hoga. GMP 0.0%. Profit FY24 ₹7 cr → FY26 ₹17 cr, growth achi hai."},
+{n:"Paptech Corp",bd:"sme",open:"2026-12-15",close:"2026-12-17",allot:"2026-12-18",list:"2026-12-22",pl:95,ph:100,lot:1200,min:240000,gmp:0,gp:0,ret:0.16,qib:1.06,nii:1.68,tot:0.96,v:"skip",biz:"Company paper products ke business mein hai.",fin:["Revenue",[["FY24",72.28,0.82],["FY25",147.08,3.49],["FY26",208.54,7.12]]],growth:"IPO ke paise se ₹16 crore borrowings repayment aur ₹15.50 crore incremental working capital ka plan hai. Snippets mein spare processing capacity ko growth support ke roop mein bataya gaya hai.",risk:"Subscription abhi 1x se kam hai aur GMP flat hai. Kam demand listing ke time dabav bana sakti hai.",reason:"Skip karo — SME hai, min ₹2,40,000 lagta hai, paisa zyada block hoga. GMP 0.0%. Profit FY24 ₹1 cr → FY26 ₹7 cr, growth achi hai."},
+{n:"Harit Industries",bd:"sme",open:"2026-12-17",close:"2026-12-21",allot:null,list:null,pl:114,ph:120,lot:1200,min:288000,gmp:0,gp:0,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Company integrated home textile manufacturer hai jo readymade curtains aur curtain-upholstery fabrics banati hai. Design, weaving, dyeing, printing, embroidery aur finishing ke saath fabric processing job-work bhi hota hai.",fin:["Revenue",[["FY24",118.26,7.35],["FY25",128.84,12.17],["FY26",140.11,14.1]]],growth:"IPO ke ₹70 crore fresh issue mein se ₹48.78 crore loans repayment ya pre-payment ke liye rakha gaya hai. Isse interest cost kam karne ka plan bataya gaya hai, baaki paisa general corporate purposes ke liye hai.",risk:"Geographical revenue concentration bada risk hai; Maharashtra se recent revenue ka 68.26% aaya. FY26 mein borrowings ₹79.71 crore aur net worth ₹63.68 crore thi.",reason:"Skip karo — SME hai, min ₹2,88,000 lagta hai, paisa zyada block hoga. GMP 0.0%. Profit FY24 ₹7 cr → FY26 ₹14 cr, growth achi hai."},
+{n:"Apar Advertisers",bd:"sme",open:"2026-12-18",close:"2026-12-22",allot:null,list:null,pl:71,ph:75,lot:1600,min:240000,gmp:null,gp:null,ret:null,qib:null,nii:null,tot:null,v:"skip",biz:"Company India mein out-of-home advertising services deti hai, jisme static aur digital hoardings, transit media, kiosks aur mall branding shamil hain. Yeh outdoor advertising space bechti hai aur clients ke campaigns plan aur execute karti hai.",fin:["Revenue",[["FY24",42.5,2.77],["FY25",52.4,3.67],["FY26",61.3,7.04]]],growth:"IPO ke paise se ₹10.20 crore existing billboards ko digital billboards mein convert karne aur LED screens lagane ka plan hai. ₹3.71 crore unidentified acquisitions aur general corporate purposes ke liye rakha gaya hai.",risk:"Company leased media sites par nirbhar hai. Customer aur geographic concentration aur receivables ki zaroorat bhi risk bataye gaye hain.",reason:"Skip karo — SME hai, min ₹2,40,000 lagta hai, paisa zyada block hoga. Profit FY24 ₹3 cr → FY26 ₹7 cr, growth achi hai."}
+];
+const LS_KEY="recentIpoTrackerLiveV1";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const round2=v=>Math.round(num(v)*100)/100;
+const inr=v=>v===null||v===undefined||v===""?"—":"₹"+Math.round(num(v)).toLocaleString("en-IN");
+const inr2=v=>(num(v)<0?"−₹":"₹")+Math.abs(round2(v)).toLocaleString("en-IN",{maximumFractionDigits:2});
+const fmtDate=d=>{if(!d)return"—";const x=new Date(d+"T00:00:00");return isNaN(x)?"—":x.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
+const sub=v=>v===null||v===undefined?"—":num(v).toFixed(2).replace(/\.?0+$/,"")+"x";
+function istToday(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+function defaultState(){const id=uid();return{partners:[{id,name:"Main"}],holders:[{id,name:"Main"}],entries:[],dues:[],settlements:[]}}
+let S;
+try{S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState()}catch(e){S=defaultState()}
+if(!Array.isArray(S.partners)||!S.partners.length)S=defaultState();
+S.holders=S.holders||[];S.entries=S.entries||[];S.dues=S.dues||[];S.settlements=S.settlements||[];
+let ui={tab:"today",filter:"all",editingEntry:null};
+function save(){localStorage.setItem(LS_KEY,JSON.stringify(S))}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+const partnerName=id=>(S.partners.find(p=>p.id===id)||{}).name||"—";
+const holderName=id=>(S.holders.find(h=>h.id===id)||{}).name||"—";
+const ipoByName=n=>IPOS.find(i=>i.n===n);
+function ensurePartner(name){name=String(name||"").trim();if(!name)return null;let p=S.partners.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!p){p={id:uid(),name};S.partners.push(p)}return p}
+function ensureHolder(name){name=String(name||"").trim();if(!name)return null;let h=S.holders.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!h){h={id:uid(),name};S.holders.push(h)}return h}
+const isActiveEntry=e=>e.status!=="notallotted"&&!(e.bank!==null&&e.bank!==undefined&&e.bank!=="");
+function entryProfit(e){return(e.bank===null||e.bank===undefined||e.bank==="")?null:round2(num(e.bank)-num(e.amount))}
+/* ---- money attribution (Money By) ---- */
+function attribution(){
+  // returns map holderId -> {partnerId: amount} for blocked entries, plus per-entry map
+  const byHolder={},perEntry={};
+  for(const e of S.entries){
+    if(!isActiveEntry(e))continue;
+    const amt=num(e.amount);let paid=(e.paidBy||[]).filter(p=>num(p.amount)>0).map(p=>({id:p.partnerId,a:num(p.amount)}));
+    const paidSum=paid.reduce((s,p)=>s+p.a,0);
+    if(!paid.length){const first=(e.shares||[])[0];paid=[{id:first?first.partnerId:S.partners[0].id,a:amt}]}
+    else if(paidSum>0&&Math.abs(paidSum-amt)>0.01)paid=paid.map(p=>({id:p.id,a:p.a*amt/paidSum}));
+    const m={};for(const p of paid)m[p.id]=(m[p.id]||0)+p.a;
+    perEntry[e.id]=m;
+  }
+  // paid manual dues shift attribution from payer(From) to receiver(To) for matching IPO+holder
+  for(const d of S.dues){
+    if(!d.paid)continue;let left=num(d.amount);
+    for(const e of S.entries){
+      if(left<=0.005)break;
+      if(e.ipo!==d.ipo||holderName(e.holderId)!==d.holder)continue;
+      const m=perEntry[e.id];if(!m)continue;
+      const avail=m[d.fromId]||0;const shift=Math.min(avail,left);
+      if(shift>0){m[d.fromId]-=shift;if(m[d.fromId]<=0.005)delete m[d.fromId];m[d.toId]=(m[d.toId]||0)+shift;left-=shift}
+    }
+  }
+  for(const e of S.entries){
+    const m=perEntry[e.id];if(!m)continue;
+    byHolder[e.holderId]=byHolder[e.holderId]||{};
+    for(const[pid,a]of Object.entries(m))byHolder[e.holderId][pid]=(byHolder[e.holderId][pid]||0)+a;
+  }
+  return{byHolder,perEntry};
+}
+/* ---- balance components: {from,to,amount,label} from owes to ---- */
+function components(){
+  const out=[];
+  for(const e of S.entries){
+    const amt=num(e.amount),shares=e.shares||[],paidMap={};
+    for(const p of e.paidBy||[])paidMap[p.partnerId]=(paidMap[p.partnerId]||0)+num(p.amount);
+    const profit=entryProfit(e);
+    if(profit!==null&&(e.status==="allotted"||e.status==="listed")){
+      // bank cash held by holder-matching partner, else first payer, else first share partner
+      let receiver=S.partners.find(p=>p.name.toLowerCase()===holderName(e.holderId).toLowerCase());
+      if(!receiver)receiver=S.partners.find(p=>p.id===((e.paidBy||[])[0]||{}).partnerId)||S.partners.find(p=>p.id===(shares[0]||{}).partnerId);
+      if(receiver)for(const sh of shares){
+        const entitlement=round2((paidMap[sh.partnerId]||0)+profit*num(sh.pct)/100);
+        if(sh.partnerId!==receiver.id&&Math.abs(entitlement)>0.005)
+          out.push({from:receiver.id,to:sh.partnerId,amount:entitlement,label:e.ipo+" ("+holderName(e.holderId)+" account) — bank settlement"});
+      }
+      continue;
+    }
+    if(e.status==="notallotted")continue;
+    const deficits=[],surpluses=[];
+    const ids=new Set([...shares.map(s=>s.partnerId),...Object.keys(paidMap)]);
+    for(const id of ids){
+      const share=shares.find(s=>s.partnerId===id);
+      const obligation=amt*(share?num(share.pct):0)/100;
+      const diff=round2((paidMap[id]||0)-obligation);
+      if(diff<-0.005)deficits.push({id,a:-diff});else if(diff>0.005)surpluses.push({id,a:diff});
+    }
+    const totalSurplus=surpluses.reduce((s,x)=>s+x.a,0);
+    for(const d of deficits)for(const s of surpluses){
+      if(totalSurplus<=0)break;
+      const a=round2(d.a*s.a/totalSurplus);
+      if(a>0.005)out.push({from:d.id,to:s.id,amount:a,label:e.ipo+" ("+holderName(e.holderId)+" account) — share"});
+    }
+  }
+  for(const d of S.dues)if(!d.paid&&num(d.amount)>0)
+    out.push({from:d.fromId,to:d.toId,amount:num(d.amount),label:"Manual amount — "+d.ipo+" · "+d.holder+" account"+(d.note?" · "+d.note:"")});
+  for(const st of S.settlements)
+    out.push({from:st.toId,to:st.fromId,amount:num(st.amount),label:"Previous settlement paid"});
+  return out;
+}
+function balances(){
+  const b={};for(const p of S.partners)b[p.id]=0;
+  for(const c of components()){b[c.from]=(b[c.from]||0)-c.amount;b[c.to]=(b[c.to]||0)+c.amount}
+  for(const k of Object.keys(b))b[k]=round2(b[k]);
+  return b;
+}
+function netLines(){
+  const pairs={};
+  for(const c of components()){
+    if(c.from===c.to)continue;
+    const key=[c.from,c.to].sort().join("|");
+    pairs[key]=pairs[key]||{a:c.from,b:c.to,net:0,parts:[]};
+    const P=pairs[key];
+    P.net+= (c.from===P.a? c.amount : -c.amount); // positive: a owes b
+    P.parts.push(c);
+  }
+  return Object.values(pairs).map(P=>{
+    const net=round2(P.net);
+    return{...P,net,from:net>=0?P.a:P.b,to:net>=0?P.b:P.a,amount:Math.abs(net)};
+  }).filter(P=>P.parts.length);
+}
+/* ---- rendering ---- */
+const TABS=[["today","Today / Best IPO"],["lastday","Last Day Alert"],["apps","My Applications"],["ledger","Partner Ledger"],["settle","Settlement"]];
+function renderTabs(){
+  const pending=S.entries.filter(e=>e.status==="applied").length;
+  $("#tabs").innerHTML=TABS.map(([id,label])=>`<button class="tab ${ui.tab===id?"active":""}" data-action="tab" data-tab="${id}">${label}${id==="apps"&&pending?`<span class="count">${pending}</span>`:""}</button>`).join("");
+}
+function ipoCard(i){
+  return`<article class="card">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      ${i.rank?`<span class="badge rank">#${i.rank}</span>`:""}
+      <span class="badge ${i.v}">${i.v==="apply"?"APPLY":"Skip"}</span>
+      ${i.bd==="sme"?`<span class="badge sme">SME</span>`:""}
+    </div>
+    <h3>${esc(i.n)}</h3>
+    <div class="retail"><small>Retail</small><b>${sub(i.ret)}</b></div>
+    <div class="row"><span>GMP</span><b>${i.gmp===null?"—":inr(i.gmp)+" ("+(i.gp>=0?"+":"")+i.gp+"%)"}</b></div>
+    <div class="row"><span>Last day</span><b>${fmtDate(i.close)}</b></div>
+    <div class="row"><span>One lot</span><b>${inr(i.min)}</b></div>
+    <div class="cardBtns"><button class="btn small" data-action="ipo-detail" data-name="${esc(i.n)}">View details</button>
+    <button class="btn small soft" data-action="new-entry-ipo" data-name="${esc(i.n)}">Add Entry</button></div>
+  </article>`;
+}
+function renderToday(){
+  let list=IPOS.slice();
+  if(ui.filter==="apply")list=list.filter(i=>i.v==="apply");
+  if(ui.filter==="skip")list=list.filter(i=>i.v==="skip");
+  if(ui.filter==="sme")list=list.filter(i=>i.bd==="sme");
+  const best=IPOS.find(i=>i.rank===1);
+  return`<div class="secHead"><h2>Today / Best IPO</h2>${best?`<span class="pill">Best: ${esc(best.n)} · GMP ${inr(best.gmp)} (+${best.gp}%)</span>`:""}</div>
+  <div class="filters">${[["all","All IPOs"],["apply","Apply"],["skip","Skip"],["sme","SME"]].map(([f,l])=>`<button class="chip ${ui.filter===f?"active":""}" data-action="filter" data-filter="${f}">${l}</button>`).join("")}</div>
+  ${list.length?`<div class="grid">${list.map(ipoCard).join("")}</div>`:`<div class="empty">No IPO in this filter.</div>`}`;
+}
+function renderLastDay(){
+  const today=istToday();
+  const list=IPOS.filter(i=>i.close===today);
+  return`<div class="secHead"><h2>Last Day Alert</h2><span class="pill">${fmtDate(today)}</span></div>
+  ${list.length?`<div class="grid">${list.map(ipoCard).join("")}</div>`:`<div class="empty">No IPO last day today.</div>`}`;
+}
+const STATUS_LABEL={applied:"Allotment Pending",allotted:"Allotted — Listing Pending",listed:"Listed",notallotted:"Not Allotted"};
+function entryCard(e){
+  const profit=entryProfit(e);
+  const shareTxt=(e.shares||[]).map(s=>esc(partnerName(s.partnerId))+" "+num(s.pct)+"%").join(" + ")||"—";
+  const payTxt=(e.paidBy||[]).filter(p=>num(p.amount)>0).map(p=>esc(partnerName(p.partnerId))+" "+inr(p.amount)).join(" + ")||"—";
+  const today=istToday();
+  let allotCtl="";
+  if(e.status==="applied"){
+    if(e.allotDate&&today<e.allotDate)allotCtl=`<div class="row"><span>Allotment</span><b>${fmtDate(e.allotDate)}</b></div>`;
+    else if(e.allotDate&&today===e.allotDate&&new Date().toLocaleString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false})<"18")
+      allotCtl=`<div class="row"><span>Allotment</span><b>Today · result after 6 PM</b></div>`;
+    else allotCtl=`<div class="cardBtns"><button class="btn small" data-action="mark-status" data-id="${e.id}" data-status="allotted">Allotted ✓</button>
+      <button class="btn small danger" data-action="mark-status" data-id="${e.id}" data-status="notallotted">Not Allotted ✗</button></div>`;
+  }
+  let bankCtl="";
+  if(e.status==="allotted"||e.status==="listed"){
+    bankCtl=`<div class="row"><span>Bank settlement</span><b>${e.bank===null||e.bank===undefined||e.bank===""?"—":inr(e.bank)}</b></div>
+    ${profit!==null?`<div class="row"><span>Profit</span><b class="${profit>=0?"green":"red"}">${profit>=0?"+":""}${inr(profit)}</b></div>`:""}
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="number" min="0" placeholder="Bank settlement ₹" id="bank-${e.id}" value="${e.bank??""}">
+    <button class="btn small" data-action="save-bank" data-id="${e.id}" style="white-space:nowrap">Save</button></div>`;
+  }
+  return`<article class="entryCard">
+    <div class="entryTop"><h3>${esc(e.ipo)}</h3><span class="status">${STATUS_LABEL[e.status]||e.status}</span></div>
+    <div class="row"><span>Account Holder</span><b>${esc(holderName(e.holderId))}</b></div>
+    <div class="row"><span>Payment</span><b>${payTxt}</b></div>
+    <div class="row"><span>Share</span><b>${shareTxt}</b></div>
+    <div class="row"><span>Lots</span><b>${num(e.lots)||1}</b></div>
+    <div class="row"><span>Invested</span><b>${inr(e.amount)}</b></div>
+    <div class="row"><span>Allotment date</span><b>${fmtDate(e.allotDate)}</b></div>
+    <div class="row"><span>Listing date</span><b>${fmtDate(e.listDate)}</b></div>
+    ${allotCtl}${bankCtl}
+    <div class="cardBtns">
+      ${e.status==="allotted"?`<button class="btn small soft" data-action="mark-status" data-id="${e.id}" data-status="listed">Mark Listed</button>`:""}
+      <button class="btn small light" data-action="edit-entry" data-id="${e.id}">Edit</button>
+      <button class="btn small danger" data-action="delete-entry" data-id="${e.id}">Delete</button>
+    </div></article>`;
+}
+function renderApps(){
+  const groups=[
+    ["Allotment Pending",S.entries.filter(e=>e.status==="applied")],
+    ["Allotted — Listing Pending",S.entries.filter(e=>e.status==="allotted")],
+    ["Listed",S.entries.filter(e=>e.status==="listed")],
+    ["Not Allotted",S.entries.filter(e=>e.status==="notallotted")]
+  ].filter(([,list])=>list.length);
+  return`<div class="secHead"><h2>My Applications</h2><div class="spacer"></div><button class="btn" data-action="new-entry">New Entry +</button></div>
+  ${groups.length?groups.map(([title,list])=>`<h3 class="groupTitle">${title} (${list.length})</h3><div class="list">${list.map(entryCard).join("")}</div>`).join("")
+    :`<div class="empty">No applications yet. Tap New Entry + to add.</div>`}`;
+}
+function partnerStats(){
+  const bal=balances(),attr=attribution().byHolder,stats={};
+  for(const p of S.partners)stats[p.id]={total:0,blocked:0,profit:0,balance:bal[p.id]||0,accounts:{}};
+  for(const e of S.entries)for(const sh of e.shares||[]){
+    const st=stats[sh.partnerId];if(!st)continue;
+    st.total+=num(e.amount)*num(sh.pct)/100;
+    if(isActiveEntry(e))st.blocked+=num(e.amount)*num(sh.pct)/100;
+    const pr=entryProfit(e);if(pr!==null&&(e.status==="allotted"||e.status==="listed"))st.profit+=pr*num(sh.pct)/100;
+  }
+  for(const[hid,m]of Object.entries(attr))for(const[pid,a]of Object.entries(m))
+    if(stats[pid]&&a>0.005)stats[pid].accounts[holderName(hid)]=(stats[pid].accounts[holderName(hid)]||0)+a;
+  return stats;
+}
+function addAmountFormHTML(){
+  const ipoOpts=[...new Set([...IPOS.map(i=>i.n),...S.entries.map(e=>e.ipo)])];
+  return`<div class="inlineForm" id="addAmountForm">
+    <h3 style="margin:0 0 12px">Add Amount</h3>
+    <div class="formGrid">
+      <div class="field"><label>IPO</label><select id="dueIpo">${ipoOpts.map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__manual">Manual name…</option></select>
+      <input id="dueIpoManual" placeholder="IPO name" style="display:none;margin-top:8px"></div>
+      <div class="field"><label>Account Holder</label><select id="dueHolder">${S.holders.map(h=>`<option>${esc(h.name)}</option>`).join("")}<option value="__new">+ New account holder…</option></select>
+      <input id="dueHolderNew" placeholder="Account holder name" style="display:none;margin-top:8px"></div>
+      <div class="field"><label>From</label><select id="dueFrom">${S.partners.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="field"><label>To</label><select id="dueTo">${S.partners.map((p,i)=>`<option value="${p.id}" ${i===1?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="field"><label>Amount ₹</label><input id="dueAmount" type="number" min="0" placeholder="Amount"></div>
+      <div class="field"><label>Note (Optional)</label><input id="dueNote" placeholder="e.g. Half share pending"></div>
+    </div>
+    <div class="preview" id="duePreview"></div>
+    <button class="btn" data-action="add-due">Add</button>
+  </div>`;
+}
+function duesListHTML(){
+  if(!S.dues.length)return"";
+  return`<h3 class="groupTitle">Manual Amounts (${S.dues.length})</h3><div class="list">${S.dues.map(d=>`
+    <article class="entryCard"><div class="entryTop"><h3>${esc(partnerName(d.fromId))} → ${esc(partnerName(d.toId))} · ${inr(d.amount)}</h3>
+    <span class="status">${d.paid?"Paid ✓ Round Off":"Pending"}</span></div>
+    <div class="row"><span>IPO</span><b>${esc(d.ipo)}</b></div>
+    <div class="row"><span>Account Holder</span><b>${esc(d.holder)}</b></div>
+    ${d.note?`<div class="row"><span>Note</span><b>${esc(d.note)}</b></div>`:""}
+    <div class="cardBtns">
+      ${d.paid?`<button class="btn small light" data-action="undo-due" data-id="${d.id}">Undo</button>`
+              :`<button class="btn small" data-action="pay-due" data-id="${d.id}">Paid ✓ Round Off</button>`}
+      <button class="btn small danger" data-action="delete-due" data-id="${d.id}">Remove</button>
+    </div></article>`).join("")}</div>`;
+}
+function renderLedger(){
+  const stats=partnerStats(),attr=attribution().byHolder;
+  const totalProfit=S.entries.reduce((s,e)=>{const p=entryProfit(e);return s+(p!==null&&(e.status==="allotted"||e.status==="listed")?p:0)},0);
+  const partnerCards=S.partners.map(p=>{
+    const st=stats[p.id],bal=round2(st.balance);
+    const balRow=bal>0.005?`<div class="row"><span>To receive</span><b class="green">${inr(bal)}</b></div>`
+      :bal<-0.005?`<div class="row"><span>To pay</span><b class="red">${inr(-bal)}</b></div>`
+      :`<div class="row"><span>Settled</span><b>₹0</b></div>`;
+    const accounts=Object.entries(st.accounts);
+    return`<article class="card"><h3>${esc(p.name)}</h3>
+      <div class="row"><span>Total invested</span><b>${inr(st.total)}</b></div>
+      <div class="row"><span>Currently blocked / invested</span><b>${inr(st.blocked)}</b></div>
+      <div class="row"><span>Profit share</span><b class="${st.profit>=0?"green":"red"}">${st.profit>=0?"+":""}${inr(st.profit)}</b></div>
+      ${balRow}
+      ${accounts.length?`<div style="margin-top:10px"><label>Money Given in Accounts</label>${accounts.map(([acc,a])=>`<div class="row"><span>${esc(acc===p.name?"Own account":acc+" account")}</span><b>${inr(a)}</b></div>`).join("")}</div>`:""}
+      <div class="cardBtns">
+        ${Math.abs(bal)>0.005?`<button class="btn small" data-action="roundoff-partner" data-id="${p.id}">${bal>0?"Received":"Paid"} ${inr(Math.abs(bal))} · Round Off</button>`:""}
+        <button class="btn small light" data-action="rename-partner" data-id="${p.id}">Edit</button>
+        <button class="btn small danger" data-action="delete-partner" data-id="${p.id}">Delete</button>
+      </div></article>`;
+  }).join("");
+  const holderCards=S.holders.map(h=>{
+    const entries=S.entries.filter(e=>e.holderId===h.id);
+    const blocked=entries.filter(isActiveEntry).reduce((s,e)=>s+num(e.amount),0);
+    const moneyBy=Object.entries(attr[h.id]||{}).filter(([,a])=>a>0.005);
+    return`<article class="card"><div style="display:flex;align-items:start"><h3 style="flex:1">${esc(h.name)}</h3>
+      <button class="iconBtn" style="height:30px;width:30px" data-action="delete-holder" data-id="${h.id}" aria-label="Remove">×</button></div>
+      <label>Blocked Now</label><div class="big">${inr(blocked)}</div>
+      ${moneyBy.length?`<div style="margin-top:8px"><label>Money By</label>${moneyBy.map(([pid,a])=>`<div class="row"><span>${esc(partnerName(pid))}</span><b>${inr(a)}</b></div>`).join("")}</div>`:""}
+      <div class="row"><span>Total applied</span><b>${inr(entries.reduce((s,e)=>s+num(e.amount),0))}</b></div>
+      <div class="row"><span>Applications</span><b>${entries.length}</b></div>
+      <div class="row"><span>Allotment pending</span><b>${entries.filter(e=>e.status==="applied").length}</b></div>
+      <div class="row"><span>Allotted</span><b>${entries.filter(e=>e.status==="allotted"||e.status==="listed").length}</b></div>
+    </article>`;
+  }).join("");
+  return`<div class="secHead"><h2>Partner Ledger</h2><div class="spacer"></div>
+    <button class="btn" data-action="goto-add-amount">Add Amount +</button>
+    <span class="pill">Total profit ${totalProfit>=0?"+":""}${inr(totalProfit)}</span></div>
+    <h3 class="groupTitle">Partners (${S.partners.length})</h3>
+    <div class="grid">${partnerCards}
+      <article class="card" style="background:#fff"><h3>Add Partner</h3>
+        <label>Name</label><input id="newPartnerName" placeholder="Partner name">
+        <div class="cardBtns"><button class="btn" data-action="add-partner">Add</button></div></article>
+    </div>
+    <h3 class="groupTitle">Account Holders (${S.holders.length})</h3>
+    <div class="grid">${holderCards}
+      <article class="card" style="background:#fff"><h3>Add Account Holder</h3>
+        <label>Name</label><input id="newHolderName" placeholder="Account holder name">
+        <div class="cardBtns"><button class="btn" data-action="add-holder">Add</button></div></article>
+    </div>
+    <div style="margin-top:22px">${addAmountFormHTML()}</div>
+    ${duesListHTML()}
+    <h3 class="groupTitle">Backup</h3>
+    <div class="cardBtns">
+      <button class="btn soft" data-action="export">Export Backup</button>
+      <button class="btn soft" data-action="import">Import Backup</button>
+      <button class="btn danger" data-action="reset">Reset Local Data</button>
+    </div>`;
+}
+function renderSettle(){
+  const lines=netLines();
+  const active=lines.filter(l=>l.amount>0.005);
+  return`<div class="secHead"><h2>Settlement</h2><div class="spacer"></div>
+    <button class="btn" data-action="goto-add-amount">Add Amount +</button></div>
+    ${active.length?active.map(l=>`<div class="netLine">
+      <div class="big">${esc(partnerName(l.from))} → ${esc(partnerName(l.to))} · ${inr(l.amount)}</div>
+      ${l.parts.map(c=>`<div class="row"><span>${esc(c.label)}</span><b>${esc(partnerName(c.from))} → ${esc(partnerName(c.to))} ${inr(c.amount)}</b></div>`).join("")}
+      <div class="cardBtns"><button class="btn" data-action="mark-net-done" data-from="${l.from}" data-to="${l.to}" data-amount="${l.amount}">Mark Done · Round Off</button></div>
+    </div>`).join(""):`<div class="empty">All settled. ₹0</div>`}
+    <div style="margin-top:22px">${addAmountFormHTML()}</div>
+    ${duesListHTML()}
+    ${S.settlements.length?`<h3 class="groupTitle">Settlement History</h3><div class="list">${S.settlements.slice().reverse().map(st=>`
+      <article class="entryCard"><div class="entryTop"><h3>${esc(partnerName(st.fromId))} → ${esc(partnerName(st.toId))} · ${inr(st.amount)}</h3>
+      <span class="status">${fmtDate((st.date||"").slice(0,10))}</span></div>
+      <div class="cardBtns"><button class="btn small light" data-action="delete-settlement" data-id="${st.id}">Undo</button></div></article>`).join("")}</div>`:""}`;
+}
+function render(){
+  renderTabs();
+  const app=$("#app");
+  app.innerHTML=ui.tab==="today"?renderToday():ui.tab==="lastday"?renderLastDay():ui.tab==="apps"?renderApps():ui.tab==="ledger"?renderLedger():renderSettle();
+  bindDueForm();
+}
+/* ---- modals ---- */
+function openModal(html){$("#modal").innerHTML=html;$("#modalWrap").classList.add("open")}
+function closeModal(){$("#modalWrap").classList.remove("open");ui.editingEntry=null}
+function ipoDetail(name){
+  const i=ipoByName(name);if(!i)return;
+  const fin=i.fin?`<div class="news"><h4>Last 3 Years (₹ crore)</h4>
+    <table><tr><th>Year</th><th>${esc(i.fin[0])}</th><th>Profit</th></tr>
+    ${i.fin[1].map(y=>`<tr><td>${y[0]}</td><td>${y[1].toLocaleString("en-IN")}</td><td>${y[2].toLocaleString("en-IN")}</td></tr>`).join("")}</table></div>`:"";
+  openModal(`<div class="modalHead"><h3>${esc(i.n)}</h3><span class="badge ${i.v}">${i.v==="apply"?"APPLY":"Skip"}</span>
+    <button class="x" data-action="close-modal">×</button></div>
+    <div class="detailGrid">
+      <div class="row"><span>Open</span><b>${fmtDate(i.open)}</b></div>
+      <div class="row"><span>Last day</span><b>${fmtDate(i.close)}</b></div>
+      <div class="row"><span>Allotment</span><b>${fmtDate(i.allot)}</b></div>
+      <div class="row"><span>Listing</span><b>${fmtDate(i.list)}</b></div>
+      <div class="row"><span>Price band</span><b>${i.pl===null?"—":"₹"+i.pl+"–"+i.ph}</b></div>
+      <div class="row"><span>Lot size</span><b>${i.lot??"—"}</b></div>
+      <div class="row"><span>One lot</span><b>${inr(i.min)}</b></div>
+      <div class="row"><span>GMP</span><b>${i.gmp===null?"—":inr(i.gmp)+" ("+(i.gp>=0?"+":"")+i.gp+"%)"}</b></div>
+      <div class="row"><span>Retail subscription</span><b>${sub(i.ret)}</b></div>
+      <div class="row"><span>QIB subscription</span><b>${sub(i.qib)}</b></div>
+      <div class="row"><span>NII subscription</span><b>${sub(i.nii)}</b></div>
+      <div class="row"><span>Total subscription</span><b>${sub(i.tot)}</b></div>
+    </div>
+    <div class="news"><h4>Company kya karti hai</h4>${esc(i.biz||"Data nahi mila")}</div>
+    ${fin}
+    <div class="news"><h4>Future growth</h4>${esc(i.growth||"Data nahi mila")}</div>
+    <div class="news"><h4>Risk</h4>${esc(i.risk||"Data nahi mila")}</div>
+    <div class="news"><h4>My suggestion</h4>${esc(i.reason||"—")}</div>
+    <div class="cardBtns"><button class="btn" data-action="new-entry-ipo" data-name="${esc(i.n)}">Add Entry</button></div>`);
+}
+function shareRowsHTML(entry){
+  const shares=entry?entry.shares:[{partnerId:S.partners[0].id,pct:100}];
+  return S.partners.map(p=>{
+    const sh=shares.find(s=>s.partnerId===p.id);
+    return`<div class="shareRow"><input type="checkbox" class="shareCheck" data-id="${p.id}" ${sh?"checked":""}>
+      <b>${esc(p.name)}</b>
+      <input type="number" class="sharePct" data-id="${p.id}" min="0" max="100" step="0.01" value="${sh?sh.pct:""}" placeholder="%"></div>`;
+  }).join("");
+}
+function payRowHTML(pay){
+  pay=pay||{partnerId:S.partners[0].id,amount:""};
+  return`<div class="payRow"><select class="payPartner">${S.partners.map(p=>`<option value="${p.id}" ${p.id===pay.partnerId?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+    <input type="number" class="payAmount" min="0" placeholder="₹" value="${pay.amount??""}">
+    <button class="iconBtn" data-action="remove-pay-row" type="button">×</button></div>`;
+}
+function entryForm(entry,presetIpo){
+  ui.editingEntry=entry?entry.id:null;
+  const ipoNames=[...new Set([...IPOS.map(i=>i.n),...S.entries.map(e=>e.ipo)])];
+  const selIpo=entry?entry.ipo:(presetIpo||ipoNames[0]);
+  const ipo=ipoByName(selIpo);
+  openModal(`<div class="modalHead"><h3>${entry?"Edit Entry":"New Entry"}</h3><button class="x" data-action="close-modal">×</button></div>
+  <div class="formGrid">
+    <div class="field"><label>Which IPO?</label><select id="eIpo">${ipoNames.map(n=>`<option ${n===selIpo?"selected":""}>${esc(n)}</option>`).join("")}<option value="__manual">Manual name…</option></select>
+      <input id="eIpoManual" placeholder="IPO name" style="display:none;margin-top:8px"></div>
+    <div class="field"><label>Whose account?</label><select id="eHolder">${S.holders.map(h=>`<option value="${h.id}" ${entry&&entry.holderId===h.id?"selected":""}>${esc(h.name)}</option>`).join("")}<option value="__new">+ New account holder…</option></select>
+      <input id="eHolderNew" placeholder="Account holder name" style="display:none;margin-top:8px"></div>
+    <div class="field"><label>Lots</label><input id="eLots" type="number" min="1" value="${entry?num(entry.lots)||1:1}"></div>
+    <div class="field"><label>Amount ₹</label><input id="eAmount" type="number" min="0" value="${entry?entry.amount:(ipo&&ipo.min?ipo.min:"")}"></div>
+    <div class="field"><label>Allotment date</label><input id="eAllot" type="date" value="${entry?(entry.allotDate||""):(ipo&&ipo.allot?ipo.allot:"")}"></div>
+    <div class="field"><label>Listing date</label><input id="eList" type="date" value="${entry?(entry.listDate||""):(ipo&&ipo.list?ipo.list:"")}"></div>
+    <div class="field"><label>Status</label><select id="eStatus">
+      ${Object.entries(STATUS_LABEL).map(([v,l])=>`<option value="${v}" ${entry&&entry.status===v?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label>Bank settlement ₹ (if sold)</label><input id="eBank" type="number" min="0" placeholder="—" value="${entry&&entry.bank!==null&&entry.bank!==undefined?entry.bank:""}"></div>
+  </div>
+  <h3 class="groupTitle">Share</h3>
+  <div class="filters">
+    <button class="chip" data-action="share-preset" data-n="1">Fully mine</button>
+    <button class="chip" data-action="share-preset" data-n="2">2 partners</button>
+    <button class="chip" data-action="share-preset" data-n="3">3 partners</button>
+    <button class="chip" data-action="share-preset" data-n="4">4 partners</button>
+  </div>
+  <div id="shareRows">${shareRowsHTML(entry)}</div>
+  <div class="hint" id="shareTotal"></div>
+  <h3 class="groupTitle">Payment</h3>
+  <div id="payRows">${(entry&&entry.paidBy&&entry.paidBy.length?entry.paidBy:[null]).map(payRowHTML).join("")}</div>
+  <button class="btn small soft" data-action="add-pay-row" type="button">+ Add payer</button>
+  <div class="preview" id="payPreview"></div>
+  <div class="cardBtns"><button class="btn" data-action="save-entry">${entry?"Save Changes":"Add Entry"}</button>
+  <button class="btn light" data-action="close-modal">Cancel</button></div>`);
+  const upd=()=>{
+    const total=$$(".shareCheck").filter(c=>c.checked).reduce((s,c)=>s+num(document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value),0);
+    $("#shareTotal").textContent="Share total: "+round2(total)+"%"+(Math.abs(total-100)>0.01?" — 100% hona chahiye":" ✓");
+    const paid=$$(".payAmount").reduce((s,i)=>s+num(i.value),0),amt=num($("#eAmount").value);
+    $("#payPreview").textContent="Paid "+inr(paid)+" / Amount "+inr(amt)+(amt-paid>0.005?" · "+inr(amt-paid)+" pending":amt-paid<-0.005?" · "+inr(paid-amt)+" extra":" ✓");
+  };
+  $("#modal").addEventListener("input",upd);upd();
+  $("#eIpo").addEventListener("change",e=>{
+    $("#eIpoManual").style.display=e.target.value==="__manual"?"block":"none";
+    const i=ipoByName(e.target.value);
+    if(i){if(i.min)$("#eAmount").value=i.min*num($("#eLots").value||1);
+      $("#eAllot").value=i.allot||"";$("#eList").value=i.list||"";}
+    upd();
+  });
+  $("#eHolder").addEventListener("change",e=>{$("#eHolderNew").style.display=e.target.value==="__new"?"block":"none"});
+  $("#eLots").addEventListener("input",()=>{
+    const i=ipoByName($("#eIpo").value);
+    if(i&&i.min)$("#eAmount").value=i.min*Math.max(1,num($("#eLots").value)||1);
+    upd();
+  });
+}
+function bindDueForm(){
+  const form=$("#addAmountForm");if(!form)return;
+  const upd=()=>{
+    const ipoSel=$("#dueIpo"),holdSel=$("#dueHolder");
+    $("#dueIpoManual").style.display=ipoSel.value==="__manual"?"block":"none";
+    $("#dueHolderNew").style.display=holdSel.value==="__new"?"block":"none";
+    const ipo=ipoSel.value==="__manual"?($("#dueIpoManual").value||"—"):ipoSel.value;
+    const holder=holdSel.value==="__new"?($("#dueHolderNew").value||"—"):holdSel.value;
+    const amt=num($("#dueAmount").value);
+    $("#duePreview").textContent=amt>0?partnerName($("#dueFrom").value)+" to pay "+partnerName($("#dueTo").value)+" "+inr(amt)+" · "+ipo+" · "+holder+" account":"";
+  };
+  form.addEventListener("input",upd);form.addEventListener("change",upd);upd();
+}
+/* ---- actions ---- */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-action]");if(!el)return;
+  const a=el.dataset.action,id=el.dataset.id;
+  if(a==="tab"){ui.tab=el.dataset.tab;render();window.scrollTo({top:0,behavior:"smooth"})}
+  else if(a==="filter"){ui.filter=el.dataset.filter;render()}
+  else if(a==="ipo-detail")ipoDetail(el.dataset.name);
+  else if(a==="close-modal")closeModal();
+  else if(a==="new-entry")entryForm(null);
+  else if(a==="new-entry-ipo"){closeModal();entryForm(null,el.dataset.name)}
+  else if(a==="edit-entry")entryForm(S.entries.find(x=>x.id===id));
+  else if(a==="delete-entry"){if(confirm("Delete this entry?")){S.entries=S.entries.filter(x=>x.id!==id);save();render();toast("Entry deleted")}}
+  else if(a==="mark-status"){const en=S.entries.find(x=>x.id===id);if(en){en.status=el.dataset.status;save();render();toast(STATUS_LABEL[en.status])}}
+  else if(a==="save-bank"){const en=S.entries.find(x=>x.id===id);const v=$("#bank-"+id).value;
+    if(en){en.bank=v===""?null:num(v);if(en.bank!==null&&en.status==="allotted")en.status="listed";save();render();toast("Bank settlement saved")}}
+  else if(a==="share-preset"){
+    const n=Math.min(num(el.dataset.n),S.partners.length);
+    const checks=$$(".shareCheck");
+    let selected=checks.filter(c=>c.checked).slice(0,n);
+    if(selected.length<n)selected=checks.slice(0,n);
+    checks.forEach(c=>{c.checked=selected.includes(c);
+      document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value=c.checked?round2(100/n):""});
+    if(n===3&&selected[2])document.querySelector(`.sharePct[data-id="${selected[2].dataset.id}"]`).value=33.34;
+    $("#modal").dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  else if(a==="add-pay-row"){$("#payRows").insertAdjacentHTML("beforeend",payRowHTML(null))}
+  else if(a==="remove-pay-row"){if($$(".payRow").length>1)el.closest(".payRow").remove()}
+  else if(a==="save-entry"){
+    const ipo=$("#eIpo").value==="__manual"?$("#eIpoManual").value.trim():$("#eIpo").value;
+    if(!ipo)return toast("IPO name likho");
+    let holderId=$("#eHolder").value;
+    if(holderId==="__new"){const h=ensureHolder($("#eHolderNew").value);if(!h)return toast("Account holder name likho");holderId=h.id}
+    const shares=$$(".shareCheck").filter(c=>c.checked).map(c=>({partnerId:c.dataset.id,pct:num(document.querySelector(`.sharePct[data-id="${c.dataset.id}"]`).value)})).filter(s=>s.pct>0);
+    const total=shares.reduce((s,x)=>s+x.pct,0);
+    if(!shares.length||Math.abs(total-100)>0.01)return toast("Share total 100% karo");
+    const paidBy=$$(".payRow").map(r=>({partnerId:r.querySelector(".payPartner").value,amount:num(r.querySelector(".payAmount").value)})).filter(p=>p.amount>0);
+    const amount=num($("#eAmount").value);if(amount<=0)return toast("Amount likho");
+    const data={ipo,holderId,lots:Math.max(1,num($("#eLots").value)||1),amount,shares,paidBy,
+      status:$("#eStatus").value,allotDate:$("#eAllot").value||null,listDate:$("#eList").value||null,
+      bank:$("#eBank").value===""?null:num($("#eBank").value)};
+    if(ui.editingEntry){Object.assign(S.entries.find(x=>x.id===ui.editingEntry),data);toast("Entry updated")}
+    else{S.entries.push({id:uid(),...data});toast("Entry added")}
+    save();closeModal();ui.tab="apps";render();
+  }
+  else if(a==="add-partner"){const p=ensurePartner($("#newPartnerName").value);if(!p)return toast("Partner name likho");save();render();toast("Partner added: "+p.name)}
+  else if(a==="rename-partner"){const p=S.partners.find(x=>x.id===id);const name=prompt("Partner name",p.name);
+    if(name&&name.trim()){p.name=name.trim();save();render()}}
+  else if(a==="delete-partner"){
+    if(S.partners.length<=1)return toast("Ek partner rehna chahiye");
+    if(S.entries.some(en=>(en.shares||[]).some(s=>s.partnerId===id)||(en.paidBy||[]).some(s=>s.partnerId===id))||S.dues.some(d=>d.fromId===id||d.toId===id))
+      return toast("Is partner ki entries hain, pehle wo delete karo");
+    if(confirm("Delete partner "+partnerName(id)+"?")){S.partners=S.partners.filter(p=>p.id!==id);save();render()}
+  }
+  else if(a==="add-holder"){const h=ensureHolder($("#newHolderName").value);if(!h)return toast("Account holder name likho");save();render();toast("Account holder added: "+h.name)}
+  else if(a==="delete-holder"){
+    if(S.entries.some(en=>en.holderId===id))return toast("Is account ki entries hain, pehle wo delete karo");
+    if(confirm("Remove account holder "+holderName(id)+"?")){S.holders=S.holders.filter(h=>h.id!==id);save();render()}
+  }
+  else if(a==="goto-add-amount"){
+    if(ui.tab!=="ledger"&&ui.tab!=="settle")ui.tab="ledger";
+    render();
+    const f=$("#addAmountForm");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});
+      const amt=$("#dueAmount");if(amt)setTimeout(()=>amt.focus(),450)}
+  }
+  else if(a==="add-due"){
+    const ipo=$("#dueIpo").value==="__manual"?$("#dueIpoManual").value.trim():$("#dueIpo").value;
+    let holder=$("#dueHolder").value;
+    if(holder==="__new"){const h=ensureHolder($("#dueHolderNew").value);if(!h)return toast("Account holder name likho");holder=h.name}
+    const fromId=$("#dueFrom").value,toId=$("#dueTo").value,amount=num($("#dueAmount").value);
+    if(!ipo)return toast("IPO name likho");
+    if(fromId===toId)return toast("From aur To alag rakho");
+    if(amount<=0)return toast("Amount likho");
+    S.dues.push({id:uid(),ipo,holder,fromId,toId,amount,note:$("#dueNote").value.trim(),paid:false});
+    save();render();toast("Amount added");
+  }
+  else if(a==="pay-due"){const d=S.dues.find(x=>x.id===id);if(d){d.paid=true;save();render();toast("Paid ✓ Round Off")}}
+  else if(a==="undo-due"){const d=S.dues.find(x=>x.id===id);if(d){d.paid=false;save();render()}}
+  else if(a==="delete-due"){if(confirm("Remove this amount?")){S.dues=S.dues.filter(x=>x.id!==id);save();render()}}
+  else if(a==="mark-net-done"){
+    S.settlements.push({id:uid(),fromId:el.dataset.from,toId:el.dataset.to,amount:num(el.dataset.amount),date:new Date().toISOString()});
+    save();render();toast("Settlement done ✓");
+  }
+  else if(a==="roundoff-partner"){
+    const lines=netLines().filter(l=>l.amount>0.005&&(l.from===id||l.to===id));
+    for(const l of lines)S.settlements.push({id:uid(),fromId:l.from,toId:l.to,amount:l.amount,date:new Date().toISOString()});
+    save();render();toast("Round Off done ✓");
+  }
+  else if(a==="delete-settlement"){S.settlements=S.settlements.filter(x=>x.id!==id);save();render();toast("Settlement undo")}
+  else if(a==="export"){
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    const aEl=document.createElement("a");aEl.href=URL.createObjectURL(blob);
+    aEl.download="ipo-tracker-backup-"+istToday()+".json";aEl.click();URL.revokeObjectURL(aEl.href);
+  }
+  else if(a==="import")$("#importFile").click();
+  else if(a==="reset"){
+    if(confirm("Reset all local data? Partners, applications aur hisaab delete ho jayega.")){
+      S=defaultState();save();render();toast("Local data reset");
+    }
+  }
+});
+$("#modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closeModal()});
+$("#importFile").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(txt=>{
+    try{
+      const data=JSON.parse(txt);
+      if(!Array.isArray(data.partners)||!Array.isArray(data.entries))throw new Error("bad");
+      S={partners:data.partners,holders:data.holders||[],entries:data.entries,dues:data.dues||[],settlements:data.settlements||[]};
+      save();render();toast("Backup restored ✓");
+    }catch(err){toast("Backup file galat hai")}
+    e.target.value="";
+  });
+});
+save();render();
+</script>
+</body>
+</html>
