@@ -46,7 +46,7 @@ section{display:none}section.active{display:block}
 .bannerTitle{font-size:21px;font-weight:900;letter-spacing:-.01em}
 .bannerLine{margin-top:9px;font-size:14.5px;color:#eef3df;font-weight:600}
 .bannerSub{margin-top:10px;font-size:14.5px;color:#fff;font-weight:700}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center}.filterSep{width:1px;height:24px;background:#c9d4ae;margin:0 2px}.badge.mainboard{background:#e3ecff;color:#274b9f}
 .chip{border:1px solid transparent;background:#fbfdf5;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 2px 8px rgba(70,100,30,.06)}
 .chip.active{background:#141a0d;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -210,9 +210,15 @@ function ipoStatus(i){
   if(i.close&&today===i.close)return{label:"Last day today",cls:"soon"};
   return{label:"Open",cls:"open"};
 }
+function typeMatch(i){return ui.typeFilter==="all"||(ui.typeFilter==="sme"?i.bd==="sme":i.bd!=="sme")}
+function filterRow(){
+  const cnt=f=>IPOS.filter(i=>f==="all"||(f==="sme"?i.bd==="sme":i.bd!=="sme")).length;
+  const vcnt=f=>IPOS.filter(i=>typeMatch(i)&&(f==="all"||i.v===f)).length;
+  return`<div class="filters">${[["all","All IPOs"],["mainboard","Mainboard"],["sme","SME"]].map(([f,l])=>`<button class="chip ${ui.typeFilter===f?"active":""}" data-action="type-filter" data-filter="${f}">${l} (${cnt(f)})</button>`).join("")}<span class="filterSep"></span>${[["all","All"],["apply","Apply"],["skip","Skip"]].map(([f,l])=>`<button class="chip ${ui.filter===f?"active":""}" data-action="filter" data-filter="${f}">${l} (${vcnt(f)})</button>`).join("")}</div>`;
+}
 function lastDayBanner(){
   const today=istToday();
-  const closing=IPOS.filter(i=>i.close===today);
+  const closing=IPOS.filter(i=>i.close===today&&typeMatch(i));
   const line=closing.length?closing.map(i=>esc(i.n)+" — Retail "+sub(i.ret)+" · GMP "+(i.gp===null?"—":(i.gp>=0?"+":"")+i.gp+"%")).join(" &nbsp;·&nbsp; "):"No IPO has its last day today";
   return`<div class="banner"><div class="bannerTop"><span class="bannerPill">LAST DAY ALERT</span><span class="bannerTitle">Apply on the last day</span></div>
   <div class="bannerLine">Check Retail + GMP by afternoon · UPI before 5 PM</div>
@@ -225,7 +231,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState()}catch(e){S=defaultState()}
 if(!Array.isArray(S.partners)||!S.partners.length)S=defaultState();
 S.holders=S.holders||[];S.entries=S.entries||[];S.dues=S.dues||[];S.settlements=S.settlements||[];
-let ui={tab:"today",filter:"all",editingEntry:null};
+let ui={tab:"today",filter:"all",typeFilter:"all",editingEntry:null};
 function save(){localStorage.setItem(LS_KEY,JSON.stringify(S))}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 const partnerName=id=>(S.partners.find(p=>p.id===id)||{}).name||"—";
@@ -361,7 +367,7 @@ function ipoCard(i){
   return`<article class="card">
     <h3>${i.rank?"#"+i.rank+" ":""}${esc(i.n)}</h3>
     <div class="meta">${meta}</div>
-    <div class="badgeRow"><span class="badge ${i.v}">${i.v==="apply"?"APPLY":"SKIP"}</span>${i.bd==="sme"?`<span class="badge sme">SME</span>`:""}</div>
+    <div class="badgeRow"><span class="badge ${i.v}">${i.v==="apply"?"APPLY":"SKIP"}</span><span class="badge ${i.bd==="sme"?"sme":"mainboard"}">${i.bd==="sme"?"SME":"MAINBOARD"}</span></div>
     <div><span class="statusPill ${st.cls}">${st.label}</span></div>
     <div class="retailBox"><div class="retailLabel">Retail Subscription · Yours</div>${retailInner}</div>
     <div class="miniRow">
@@ -375,19 +381,18 @@ function ipoCard(i){
   </article>`;
 }
 function renderToday(){
-  let list=IPOS.slice();
+  let list=IPOS.filter(typeMatch);
   if(ui.filter==="apply")list=list.filter(i=>i.v==="apply");
   if(ui.filter==="skip")list=list.filter(i=>i.v==="skip");
-  if(ui.filter==="sme")list=list.filter(i=>i.bd==="sme");
-  const best=IPOS.find(i=>i.rank===1);
   return`${lastDayBanner()}
-  <div class="filters">${[["all","All IPOs"],["apply","Apply"],["skip","Skip"],["sme","SME"]].map(([f,l])=>`<button class="chip ${ui.filter===f?"active":""}" data-action="filter" data-filter="${f}">${l}</button>`).join("")}</div>
+  ${filterRow()}
   ${list.length?`<div class="grid">${list.map(ipoCard).join("")}</div>`:`<div class="empty">No IPO in this filter.</div>`}`;
 }
 function renderLastDay(){
   const today=istToday();
-  const list=IPOS.filter(i=>i.close===today);
+  const list=IPOS.filter(i=>i.close===today&&typeMatch(i));
   return`${lastDayBanner()}
+  ${filterRow()}
   ${list.length?`<div class="grid">${list.map(ipoCard).join("")}</div>`:`<div class="empty">No IPO last day today.</div>`}`;
 }
 const STATUS_LABEL={applied:"Allotment Pending",allotted:"Allotted — Listing Pending",listed:"Listed",notallotted:"Not Allotted"};
@@ -843,6 +848,7 @@ document.addEventListener("click",e=>{
   if(a==="refresh"){location.reload()}
   else if(a==="tab"){ui.tab=el.dataset.tab;render();window.scrollTo({top:0,behavior:"smooth"})}
   else if(a==="filter"){ui.filter=el.dataset.filter;render()}
+  else if(a==="type-filter"){ui.typeFilter=el.dataset.filter;render()}
   else if(a==="ipo-detail")ipoDetail(el.dataset.name);
   else if(a==="close-modal")closeModal();
   else if(a==="new-entry")entryForm(null);
