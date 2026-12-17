@@ -92,7 +92,8 @@ section{display:none}section.active{display:block}
 .retail b{font-size:24px;font-weight:900}
 .cardBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted);font-weight:700}
-.groupTitle{margin:24px 0 12px;font-size:19px;letter-spacing:-.01em}
+.groupTitle{margin:24px 0 12px;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.countChip{background:var(--green);color:#fff;border-radius:999px;min-width:24px;height:24px;padding:0 8px;font-size:12.5px;font-weight:900;display:inline-grid;place-items:center}
 .fab{position:fixed;right:20px;bottom:20px;width:62px;height:62px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:34px;font-weight:300;box-shadow:0 14px 34px rgba(60,90,20,.35);z-index:60}
 .modalWrap{position:fixed;inset:0;background:rgba(20,30,10,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0}
 .modalWrap.open{display:flex}
@@ -114,10 +115,51 @@ th,td{padding:8px 6px;border-bottom:1px solid #edf2dd;text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .list{display:grid;gap:13px}
-.entryCard{background:#fff;border:1px solid rgba(190,210,150,.45);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-.entryTop{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}
-.entryTop h3{margin:0;flex:1;font-size:20px;letter-spacing:-.015em}
-.status{border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;background:var(--pale);color:#3f560f;border:1px solid var(--line)}
+.entryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+@media(max-width:1150px){.entryGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.entryGrid{grid-template-columns:1fr}}
+.entryCard{background:#fff;border:1px solid rgba(190,210,150,.45);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.entryTop{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.entryTop h3{margin:0;flex:1;font-size:18px;line-height:1.25;letter-spacing:-.015em;min-width:0;overflow-wrap:anywhere}
+.status{border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:900;background:var(--pale);color:#3f560f;border:1px solid var(--line);white-space:nowrap;flex:0 0 auto}
+.status.applied,.status.pending{background:#fdf0d8;color:#a86a00;border-color:#f3ddae}
+.status.allotted,.status.paid{background:#e2f2c6;color:#3f660e;border-color:#c9e29a}
+.status.listed{background:#101408;color:#cdeea4;border-color:#101408}
+.status.notallotted{background:#fdecec;color:var(--red);border-color:#f6c9c4}
+.accountBadge{align-self:flex-start;background:var(--green);color:#fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:13.5px;margin-bottom:12px;max-width:100%;overflow-wrap:anywhere}
+.investedBox{background:var(--pale2);border-radius:14px;padding:13px 15px;margin-bottom:10px}
+.investedLabel{font-size:10.5px;font-weight:900;letter-spacing:.09em;color:#4c5c3a;text-transform:uppercase}
+.investedValue{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.entryMiniRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.infoBox{background:var(--pale);border-radius:12px;padding:10px 11px;min-width:0}
+.infoLabel{font-size:9.5px;font-weight:900;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.infoValue{font-size:14.5px;font-weight:900;margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
+.dateValue{font-size:15.5px;font-weight:900;margin-top:4px;white-space:nowrap}
+.allotBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.allotBtns .btn{height:44px;padding:10px 8px}
+.resultLine{background:#fdf0d8;color:#8a5a00;border:1px solid #f3ddae;border-radius:12px;padding:11px 13px;font-weight:800;font-size:13.5px;text-align:center;margin-bottom:10px}
+.listedBtn{width:100%;height:44px;margin-bottom:10px}
+.bankBox{background:var(--pale);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.bankRow{display:flex;gap:8px;margin-top:10px}
+.bankRow input{flex:1;min-width:0;height:44px}
+.bankRow .btn{height:44px;white-space:nowrap}
+.profitLine{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.profitLine span{color:var(--muted);font-weight:700}
+.entryBtns{display:flex;gap:9px;margin-top:auto;padding-top:4px}
+.editBtn{flex:1;height:40px;border:0;border-radius:999px;background:#101408;color:#fff;font-weight:800}
+.editBtn:hover{background:#232d12}
+.deleteBtn{height:40px;border:1.5px solid #f0b8b1;border-radius:999px;background:#fff;color:var(--red);font-weight:800;padding:0 20px}
+.deleteBtn:hover{background:#fdecec}
+.compactCard{padding:16px}
+.compactCard h3{font-size:18px}
+.balanceBox{background:var(--pale2);border-radius:14px;padding:12px 14px;margin:12px 0 10px}
+.balanceBox.owe{background:#fdecec}
+.balanceValue{font-size:26px;font-weight:900;letter-spacing:-.02em;margin-top:3px}
+.statRow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}
+.miniList{margin:2px 0 10px}
+.miniList label{margin-bottom:4px}
+.netGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.netGrid{grid-template-columns:1fr}}
 .inlineForm{background:#fff;border:1px solid rgba(190,210,150,.45);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
 .inlineForm h3{margin:0 0 14px;font-size:19px}
 .preview{font-weight:800;margin:12px 0;color:#33510a}
@@ -140,7 +182,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
 @media(max-width:600px){.payRow{grid-template-columns:minmax(0,1fr) 124px 40px;gap:8px}.shareRow{grid-template-columns:28px 1fr 92px}}
 .shareRow input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
 .iconBtn{border:1px solid var(--line);background:#fff;border-radius:12px;height:48px;width:42px;font-weight:900;color:var(--red)}
-.netLine{background:#101408;color:#fff;border-radius:var(--radius);padding:20px;margin-bottom:13px;box-shadow:0 12px 30px rgba(20,30,10,.25)}
+.netLine{background:#101408;color:#fff;border-radius:var(--radius);padding:20px;box-shadow:0 12px 30px rgba(20,30,10,.25)}
 .netLine .big{color:#cdeea4}
 .netLine .row{border-color:rgba(255,255,255,.16)}
 .netLine .row span{color:#d8e6c3}
@@ -396,6 +438,7 @@ function renderLastDay(){
   ${list.length?`<div class="grid">${list.map(ipoCard).join("")}</div>`:`<div class="empty">No IPO last day today.</div>`}`;
 }
 const STATUS_LABEL={applied:"Allotment Pending",allotted:"Allotted — Listing Pending",listed:"Listed",notallotted:"Not Allotted"};
+const groupTitle=(t,n)=>`<h3 class="groupTitle">${t}<span class="countChip">${n}</span></h3>`;
 function entryCard(e){
   const profit=entryProfit(e);
   const shareTxt=(e.shares||[]).map(s=>esc(partnerName(s.partnerId))+" "+num(s.pct)+"%").join(" + ")||"—";
@@ -403,39 +446,45 @@ function entryCard(e){
   const today=istToday();
   let allotCtl="";
   if(e.status==="applied"){
-    if(e.allotDate&&today<e.allotDate)allotCtl=`<div class="row"><span>Allotment</span><b>${fmtDate(e.allotDate)}</b></div>`;
-    else if(e.allotDate&&today===e.allotDate&&new Date().toLocaleString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false})<"18")
-      allotCtl=`<div class="row"><span>Allotment</span><b>Today · result after 6 PM</b></div>`;
-    else allotCtl=`<div class="cardBtns"><button class="btn small" data-action="mark-status" data-id="${e.id}" data-status="allotted">Allotted ✓</button>
-      <button class="btn small danger" data-action="mark-status" data-id="${e.id}" data-status="notallotted">Not Allotted ✗</button></div>`;
+    if(e.allotDate&&today===e.allotDate&&new Date().toLocaleString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false})<"18")
+      allotCtl=`<div class="resultLine">Allotment today · result after 6 PM</div>`;
+    else if(!e.allotDate||today>=e.allotDate)
+      allotCtl=`<div class="allotBtns"><button class="btn" data-action="mark-status" data-id="${e.id}" data-status="allotted">Allotted ✓</button>
+      <button class="btn danger" data-action="mark-status" data-id="${e.id}" data-status="notallotted">Not Allotted ✗</button></div>`;
   }
+  if(e.status==="allotted")
+    allotCtl=`<button class="btn soft listedBtn" data-action="mark-status" data-id="${e.id}" data-status="listed">Mark Listed</button>`;
   let bankCtl="";
   if(e.status==="allotted"||e.status==="listed"){
-    bankCtl=`<div class="row"><span>Bank settlement</span><b>${e.bank===null||e.bank===undefined||e.bank===""?"—":inr(e.bank)}</b></div>
-    ${profit!==null?`<div class="row"><span>Profit</span><b class="${profit>=0?"green":"red"}">${profit>=0?"+":""}${inr(profit)}</b></div>`:""}
-    <div style="display:flex;gap:8px;margin-top:8px"><input type="number" min="0" placeholder="Bank settlement ₹" id="bank-${e.id}" value="${e.bank??""}">
-    <button class="btn small" data-action="save-bank" data-id="${e.id}" style="white-space:nowrap">Save</button></div>`;
+    bankCtl=`<div class="bankBox">
+    <div class="profitLine"><span>Bank settlement</span><b>${e.bank===null||e.bank===undefined||e.bank===""?"—":inr(e.bank)}</b></div>
+    ${profit!==null?`<div class="profitLine"><span>Profit</span><b class="${profit>=0?"green":"red"}">${profit>=0?"+":""}${inr(profit)}</b></div>`:""}
+    <div class="bankRow"><input type="number" min="0" placeholder="Bank settlement ₹" id="bank-${e.id}" value="${e.bank??""}">
+    <button class="btn" data-action="save-bank" data-id="${e.id}">Save</button></div></div>`;
   }
   return`<article class="entryCard">
-    <div class="entryTop"><h3>${esc(e.ipo)}</h3><span class="status">${STATUS_LABEL[e.status]||e.status}</span></div>
-    <div class="row"><span>Account Holder</span><b>${esc(holderName(e.holderId))}</b></div>
-    <div class="row"><span>Payment</span><b>${payTxt}</b></div>
-    <div class="row"><span>Share</span><b>${shareTxt}</b></div>
-    <div class="row"><span>Lots</span><b>${num(e.lots)||1}</b></div>
-    <div class="row"><span>Invested</span><b>${inr(e.amount)}</b></div>
-    <div class="row"><span>Allotment date</span><b>${fmtDate(e.allotDate)}</b></div>
-    <div class="row"><span>Listing date</span><b>${fmtDate(e.listDate)}</b></div>
+    <div class="entryTop"><h3>${esc(e.ipo)}</h3><span class="status ${e.status}">${STATUS_LABEL[e.status]||e.status}</span></div>
+    <div class="accountBadge">Account: ${esc(holderName(e.holderId))}</div>
+    <div class="investedBox"><div class="investedLabel">Invested · ${num(e.lots)||1} Lot${(num(e.lots)||1)>1?"s":""}</div>
+      <div class="investedValue">${inr(e.amount)}</div></div>
+    <div class="entryMiniRow">
+      <div class="infoBox"><div class="infoLabel">Payment</div><div class="infoValue">${payTxt}</div></div>
+      <div class="infoBox"><div class="infoLabel">Share</div><div class="infoValue">${shareTxt}</div></div>
+    </div>
+    <div class="entryMiniRow">
+      <div class="infoBox"><div class="infoLabel">Allotment</div><div class="dateValue">${fmtDate(e.allotDate)}</div></div>
+      <div class="infoBox"><div class="infoLabel">Listing</div><div class="dateValue">${fmtDate(e.listDate)}</div></div>
+    </div>
     ${allotCtl}${bankCtl}
-    <div class="cardBtns">
-      ${e.status==="allotted"?`<button class="btn small soft" data-action="mark-status" data-id="${e.id}" data-status="listed">Mark Listed</button>`:""}
-      <button class="btn small light" data-action="edit-entry" data-id="${e.id}">Edit</button>
-      <button class="btn small danger" data-action="delete-entry" data-id="${e.id}">Delete</button>
+    <div class="entryBtns">
+      <button class="editBtn" data-action="edit-entry" data-id="${e.id}">Edit</button>
+      <button class="deleteBtn" data-action="delete-entry" data-id="${e.id}">Delete</button>
     </div></article>`;
 }
 function renderApps(){
   const list=S.entries.filter(e=>e.status==="applied");
   return`<div class="secHead"><h2>My Applications</h2><div class="spacer"></div><button class="btn" data-action="new-entry">New Entry +</button></div>
-  ${list.length?`<h3 class="groupTitle">Allotment Pending (${list.length})</h3><div class="list">${list.map(entryCard).join("")}</div>`
+  ${list.length?`${groupTitle("Allotment Pending",list.length)}<div class="entryGrid">${list.map(entryCard).join("")}</div>`
     :`<div class="empty">No applications yet. Tap New Entry + to add.</div>`}`;
 }
 function renderAllotted(){
@@ -445,7 +494,7 @@ function renderAllotted(){
     ["Not Allotted",S.entries.filter(e=>e.status==="notallotted")]
   ].filter(([,list])=>list.length);
   return`<div class="secHead"><h2>Allotted / Listed</h2></div>
-  ${groups.length?groups.map(([title,list])=>`<h3 class="groupTitle">${title} (${list.length})</h3><div class="list">${list.map(entryCard).join("")}</div>`).join("")
+  ${groups.length?groups.map(([title,list])=>`${groupTitle(title,list.length)}<div class="entryGrid">${list.map(entryCard).join("")}</div>`).join("")
     :`<div class="empty">Nothing allotted or listed yet.</div>`}`;
 }
 function partnerStats(){
@@ -484,16 +533,19 @@ function addAmountFormHTML(){
 }
 function duesListHTML(){
   if(!S.dues.length)return"";
-  return`<h3 class="groupTitle">Manual Amounts (${S.dues.length})</h3><div class="list">${S.dues.map(d=>`
-    <article class="entryCard"><div class="entryTop"><h3>${esc(partnerName(d.fromId))} → ${esc(partnerName(d.toId))} · ${inr(d.amount)}</h3>
-    <span class="status">${d.paid?"Paid ✓ Round Off":"Pending"}</span></div>
-    <div class="row"><span>IPO</span><b>${esc(d.ipo)}</b></div>
-    <div class="row"><span>Account Holder</span><b>${esc(d.holder)}</b></div>
-    ${d.note?`<div class="row"><span>Note</span><b>${esc(d.note)}</b></div>`:""}
-    <div class="cardBtns">
-      ${d.paid?`<button class="btn small light" data-action="undo-due" data-id="${d.id}">Undo</button>`
-              :`<button class="btn small" data-action="pay-due" data-id="${d.id}">Paid ✓ Round Off</button>`}
-      <button class="btn small danger" data-action="delete-due" data-id="${d.id}">Remove</button>
+  return`${groupTitle("Manual Amounts",S.dues.length)}<div class="entryGrid">${S.dues.map(d=>`
+    <article class="entryCard"><div class="entryTop"><h3>${esc(partnerName(d.fromId))} → ${esc(partnerName(d.toId))}</h3>
+    <span class="status ${d.paid?"paid":"pending"}">${d.paid?"Paid ✓ Round Off":"Pending"}</span></div>
+    <div class="investedBox"><div class="investedLabel">Amount</div><div class="investedValue">${inr(d.amount)}</div></div>
+    <div class="entryMiniRow">
+      <div class="infoBox"><div class="infoLabel">IPO</div><div class="infoValue">${esc(d.ipo)}</div></div>
+      <div class="infoBox"><div class="infoLabel">Account Holder</div><div class="infoValue">${esc(d.holder)}</div></div>
+    </div>
+    ${d.note?`<div class="infoBox" style="margin-bottom:10px"><div class="infoLabel">Note</div><div class="infoValue">${esc(d.note)}</div></div>`:""}
+    <div class="entryBtns">
+      ${d.paid?`<button class="editBtn" data-action="undo-due" data-id="${d.id}">Undo</button>`
+              :`<button class="editBtn" data-action="pay-due" data-id="${d.id}">Paid ✓ Round Off</button>`}
+      <button class="deleteBtn" data-action="delete-due" data-id="${d.id}">Remove</button>
     </div></article>`).join("")}</div>`;
 }
 function renderLedger(){
@@ -501,48 +553,56 @@ function renderLedger(){
   const totalProfit=S.entries.reduce((s,e)=>{const p=entryProfit(e);return s+(p!==null&&(e.status==="allotted"||e.status==="listed")?p:0)},0);
   const partnerCards=S.partners.map(p=>{
     const st=stats[p.id],bal=round2(st.balance);
-    const balRow=bal>0.005?`<div class="row"><span>To receive</span><b class="green">${inr(bal)}</b></div>`
-      :bal<-0.005?`<div class="row"><span>To pay</span><b class="red">${inr(-bal)}</b></div>`
-      :`<div class="row"><span>Settled</span><b>₹0</b></div>`;
+    const balLabel=bal>0.005?"To receive":bal<-0.005?"To pay":"Settled";
+    const balValue=bal>0.005?inr(bal):bal<-0.005?inr(-bal):"₹0";
+    const balCls=bal>0.005?"green":bal<-0.005?"red":"";
     const accounts=Object.entries(st.accounts);
-    return`<article class="card"><h3>${esc(p.name)}</h3>
-      <div class="row"><span>Total invested</span><b>${inr(st.total)}</b></div>
-      <div class="row"><span>Currently blocked / invested</span><b>${inr(st.blocked)}</b></div>
-      <div class="row"><span>Profit share</span><b class="${st.profit>=0?"green":"red"}">${st.profit>=0?"+":""}${inr(st.profit)}</b></div>
-      ${balRow}
-      ${accounts.length?`<div style="margin-top:10px"><label>Money Given in Accounts</label>${accounts.map(([acc,a])=>`<div class="row"><span>${esc(acc===p.name?"Own account":acc+" account")}</span><b>${inr(a)}</b></div>`).join("")}</div>`:""}
-      <div class="cardBtns">
-        ${Math.abs(bal)>0.005?`<button class="btn small" data-action="roundoff-partner" data-id="${p.id}">${bal>0?"Received":"Paid"} ${inr(Math.abs(bal))} · Round Off</button>`:""}
-        <button class="btn small light" data-action="rename-partner" data-id="${p.id}">Edit</button>
-        <button class="btn small danger" data-action="delete-partner" data-id="${p.id}">Delete</button>
+    return`<article class="card compactCard"><h3>${esc(p.name)}</h3>
+      <div class="balanceBox ${bal<-0.005?"owe":""}"><div class="investedLabel">${balLabel}</div>
+        <div class="balanceValue ${balCls}">${balValue}</div></div>
+      <div class="entryMiniRow">
+        <div class="infoBox"><div class="infoLabel">Total Invested</div><div class="infoValue">${inr(st.total)}</div></div>
+        <div class="infoBox"><div class="infoLabel">Blocked Now</div><div class="infoValue">${inr(st.blocked)}</div></div>
+      </div>
+      <div class="infoBox" style="margin-bottom:10px"><div class="infoLabel">Profit Share</div>
+        <div class="infoValue ${st.profit>=0?"green":"red"}">${st.profit>=0?"+":""}${inr(st.profit)}</div></div>
+      ${accounts.length?`<div class="miniList"><label>Money Given in Accounts</label>${accounts.map(([acc,a])=>`<div class="row"><span>${esc(acc===p.name?"Own account":acc+" account")}</span><b>${inr(a)}</b></div>`).join("")}</div>`:""}
+      <div class="entryBtns">
+        ${Math.abs(bal)>0.005?`<button class="editBtn" data-action="roundoff-partner" data-id="${p.id}">${bal>0?"Received":"Paid"} ${inr(Math.abs(bal))} · Round Off</button>`
+          :`<button class="editBtn" data-action="rename-partner" data-id="${p.id}">Edit</button>`}
+        ${Math.abs(bal)>0.005?`<button class="deleteBtn" data-action="rename-partner" data-id="${p.id}">Edit</button>`:""}
+        <button class="deleteBtn" data-action="delete-partner" data-id="${p.id}">Delete</button>
       </div></article>`;
   }).join("");
   const holderCards=S.holders.map(h=>{
     const entries=S.entries.filter(e=>e.holderId===h.id);
     const blocked=entries.filter(isActiveEntry).reduce((s,e)=>s+num(e.amount),0);
     const moneyBy=Object.entries(attr[h.id]||{}).filter(([,a])=>a>0.005);
-    return`<article class="card"><div style="display:flex;align-items:start"><h3 style="flex:1">${esc(h.name)}</h3>
+    return`<article class="card compactCard"><div class="entryTop"><h3>${esc(h.name)}</h3>
       <button class="iconBtn" style="height:30px;width:30px" data-action="delete-holder" data-id="${h.id}" aria-label="Remove">×</button></div>
-      <label>Blocked Now</label><div class="big">${inr(blocked)}</div>
-      ${moneyBy.length?`<div style="margin-top:8px"><label>Money By</label>${moneyBy.map(([pid,a])=>`<div class="row"><span>${esc(partnerName(pid))}</span><b>${inr(a)}</b></div>`).join("")}</div>`:""}
-      <div class="row"><span>Total applied</span><b>${inr(entries.reduce((s,e)=>s+num(e.amount),0))}</b></div>
-      <div class="row"><span>Applications</span><b>${entries.length}</b></div>
-      <div class="row"><span>Allotment pending</span><b>${entries.filter(e=>e.status==="applied").length}</b></div>
-      <div class="row"><span>Allotted</span><b>${entries.filter(e=>e.status==="allotted"||e.status==="listed").length}</b></div>
+      <div class="investedBox"><div class="investedLabel">Blocked Now</div><div class="investedValue">${inr(blocked)}</div></div>
+      ${moneyBy.length?`<div class="miniList"><label>Money By</label>${moneyBy.map(([pid,a])=>`<div class="row"><span>${esc(partnerName(pid))}</span><b>${inr(a)}</b></div>`).join("")}</div>`:""}
+      <div class="infoBox" style="margin-bottom:9px"><div class="infoLabel">Total Applied</div>
+        <div class="infoValue">${inr(entries.reduce((s,e)=>s+num(e.amount),0))}</div></div>
+      <div class="statRow">
+        <div class="infoBox"><div class="infoLabel">Applied</div><div class="infoValue">${entries.length}</div></div>
+        <div class="infoBox"><div class="infoLabel">Pending</div><div class="infoValue">${entries.filter(e=>e.status==="applied").length}</div></div>
+        <div class="infoBox"><div class="infoLabel">Allotted</div><div class="infoValue">${entries.filter(e=>e.status==="allotted"||e.status==="listed").length}</div></div>
+      </div>
     </article>`;
   }).join("");
   return`<div class="secHead"><h2>Partner Ledger</h2><div class="spacer"></div>
     <button class="btn" data-action="goto-add-amount">Add Amount +</button>
     <span class="pill">Total profit ${totalProfit>=0?"+":""}${inr(totalProfit)}</span></div>
-    <h3 class="groupTitle">Partners (${S.partners.length})</h3>
-    <div class="grid">${partnerCards}
-      <article class="card" style="background:#fff"><h3>Add Partner</h3>
+    ${groupTitle("Partners",S.partners.length)}
+    <div class="entryGrid">${partnerCards}
+      <article class="card compactCard"><h3>Add Partner</h3>
         <label>Name</label><input id="newPartnerName" placeholder="Partner name">
         <div class="cardBtns"><button class="btn" data-action="add-partner">Add</button></div></article>
     </div>
-    <h3 class="groupTitle">Account Holders (${S.holders.length})</h3>
-    <div class="grid">${holderCards}
-      <article class="card" style="background:#fff"><h3>Add Account Holder</h3>
+    ${groupTitle("Account Holders",S.holders.length)}
+    <div class="entryGrid">${holderCards}
+      <article class="card compactCard"><h3>Add Account Holder</h3>
         <label>Name</label><input id="newHolderName" placeholder="Account holder name">
         <div class="cardBtns"><button class="btn" data-action="add-holder">Add</button></div></article>
     </div>
@@ -560,17 +620,18 @@ function renderSettle(){
   const active=lines.filter(l=>l.amount>0.005);
   return`<div class="secHead"><h2>Settlement</h2><div class="spacer"></div>
     <button class="btn" data-action="goto-add-amount">Add Amount +</button></div>
-    ${active.length?active.map(l=>`<div class="netLine">
+    ${active.length?`<div class="netGrid">${active.map(l=>`<div class="netLine">
       <div class="big">${esc(partnerName(l.from))} → ${esc(partnerName(l.to))} · ${inr(l.amount)}</div>
       ${l.parts.map(c=>`<div class="row"><span>${esc(c.label)}</span><b>${esc(partnerName(c.from))} → ${esc(partnerName(c.to))} ${inr(c.amount)}</b></div>`).join("")}
       <div class="cardBtns"><button class="btn" data-action="mark-net-done" data-from="${l.from}" data-to="${l.to}" data-amount="${l.amount}">Mark Done · Round Off</button></div>
-    </div>`).join(""):`<div class="empty">All settled. ₹0</div>`}
+    </div>`).join("")}</div>`:`<div class="empty">All settled. ₹0</div>`}
     <div style="margin-top:22px">${addAmountFormHTML()}</div>
     ${duesListHTML()}
-    ${S.settlements.length?`<h3 class="groupTitle">Settlement History</h3><div class="list">${S.settlements.slice().reverse().map(st=>`
-      <article class="entryCard"><div class="entryTop"><h3>${esc(partnerName(st.fromId))} → ${esc(partnerName(st.toId))} · ${inr(st.amount)}</h3>
-      <span class="status">${fmtDate((st.date||"").slice(0,10))}</span></div>
-      <div class="cardBtns"><button class="btn small light" data-action="delete-settlement" data-id="${st.id}">Undo</button></div></article>`).join("")}</div>`:""}`;
+    ${S.settlements.length?`${groupTitle("Settlement History",S.settlements.length)}<div class="entryGrid">${S.settlements.slice().reverse().map(st=>`
+      <article class="entryCard"><div class="entryTop"><h3>${esc(partnerName(st.fromId))} → ${esc(partnerName(st.toId))}</h3>
+      <span class="status paid">${fmtDate((st.date||"").slice(0,10))}</span></div>
+      <div class="investedBox"><div class="investedLabel">Settled Amount</div><div class="investedValue">${inr(st.amount)}</div></div>
+      <div class="entryBtns"><button class="editBtn" data-action="delete-settlement" data-id="${st.id}">Undo</button></div></article>`).join("")}</div>`:""}`;
 }
 function render(){
   renderTabs();
