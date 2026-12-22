@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(242,246,230,.97);backdro
 h1{font-size:27px;margin:0;letter-spacing:-.02em;line-height:1.15}
 .updated{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
 .spacer{flex:1}
-.headBtns{display:flex;align-items:center;gap:10px}
+.headBtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.headBtns .btn{white-space:nowrap}
 .refreshBtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:19px;font-weight:800;color:var(--ink);display:grid;place-items:center;box-shadow:0 3px 10px rgba(70,100,30,.08)}
 .refreshBtn:active{transform:rotate(180deg)}
 .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:800;background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(92,138,22,.30)}
@@ -41,7 +41,7 @@ nav{max-width:1440px;margin:auto;padding:4px 28px 14px;display:grid;grid-templat
 .tab.active{background:var(--green);color:#fff}
 .tab .count,.tabCount{background:var(--green);color:#fff;border-radius:999px;min-width:21px;height:21px;padding:0 6px;font-size:11.5px;font-weight:900;display:inline-grid;place-items:center}
 .tab.active .count{background:#fff;color:var(--green)}
-@media(max-width:900px){nav{display:flex;overflow-x:auto;scrollbar-width:none;padding:4px 16px 12px}nav::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;padding:11px 16px}.head{padding:16px 16px 10px}h1{font-size:22px}}
+@media(max-width:900px){.head{flex-wrap:wrap}.headBtns{width:100%;justify-content:flex-start}.headBtns .btn.small{padding:7px 11px;font-size:12px}.headBtns .btn{padding:8px 14px;font-size:13px}nav{display:flex;overflow-x:auto;scrollbar-width:none;padding:4px 16px 12px}nav::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;padding:11px 16px}.head{padding:16px 16px 10px}h1{font-size:22px}}
 main{max-width:1440px;margin:auto;padding:8px 28px 110px}
 @media(max-width:900px){main{padding:6px 16px 110px}}
 section{display:none}section.active{display:block}
@@ -204,6 +204,9 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
     <div><h1 id="pageTitle">Today / Best IPO</h1><div class="updated" id="updatedLabel">Updated: 16 Dec, 5:18 pm IST</div></div>
     <div class="spacer"></div>
     <div class="headBtns">
+      <button class="btn soft small" data-action="export">Export Backup</button>
+      <button class="btn soft small" data-action="import">Import Backup</button>
+      <button class="btn danger small" data-action="reset">Reset</button>
       <button class="btn light small" id="installBtn" hidden>Install App</button>
       <button class="refreshBtn" data-action="refresh" aria-label="Refresh" title="Refresh">↻</button>
       <button class="btn" data-action="new-entry">New Entry +</button>
@@ -618,12 +621,7 @@ function renderLedger(){
     </div>
     <div style="margin-top:22px">${addAmountFormHTML()}</div>
     ${duesListHTML()}
-    <h3 class="groupTitle">Backup</h3>
-    <div class="cardBtns">
-      <button class="btn soft" data-action="export">Export Backup</button>
-      <button class="btn soft" data-action="import">Import Backup</button>
-      <button class="btn danger" data-action="reset">Reset Local Data</button>
-    </div>`;
+`;
 }
 function renderSettle(){
   const lines=netLines();
