@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recent IPO Tracker</title>
 <meta name="description" content="Recent IPO tracker with local partner ledger. Your hisaab stays in your own browser.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4c7a12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="IPO Tracker">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
 :root{--bg:#edf2df;--card:#ffffff;--pale:#eef5dc;--pale2:#e3f0cd;--ink:#141a0d;--muted:#66755a;--green:#5c8a16;--green2:#6da31f;--darkgreen:#4c7a12;--red:#e03325;--orange:#f5a623;--line:#dbe6c4;--shadow:0 6px 22px rgba(70,100,30,.10);--radius:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -196,12 +204,14 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
     <div><h1 id="pageTitle">Today / Best IPO</h1><div class="updated" id="updatedLabel">Updated: 16 Dec, 5:18 pm IST</div></div>
     <div class="spacer"></div>
     <div class="headBtns">
+      <button class="btn light small" id="installBtn" hidden>Install App</button>
       <button class="refreshBtn" data-action="refresh" aria-label="Refresh" title="Refresh">↻</button>
       <button class="btn" data-action="new-entry">New Entry +</button>
     </div>
   </div>
   <nav id="tabs"></nav>
 </header>
+<div id="iosHint" hidden style="max-width:1440px;margin:0 auto;padding:0 16px"><div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;display:flex;gap:10px;align-items:center"><span style="flex:1">Install: tap Share, then "Add to Home Screen"</span><button class="btn soft small" id="iosHintClose">OK</button></div></div>
 <main id="app"></main>
 <button class="fab" data-action="new-entry" aria-label="New Entry">+</button>
 <div class="modalWrap" id="modalWrap"><div class="modal" id="modal"></div></div>
@@ -1066,6 +1076,40 @@ $("#importFile").addEventListener("change",e=>{
   });
 });
 save();render();
+</script>
+<script>
+"use strict";
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
+(function(){
+  const btn=document.getElementById("installBtn");
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt",(e)=>{
+    e.preventDefault();
+    deferred=e;
+    if(!standalone)btn.hidden=false;
+  });
+  btn.addEventListener("click",async()=>{
+    if(!deferred)return;
+    deferred.prompt();
+    try{await deferred.userChoice;}catch(err){}
+    deferred=null;
+    btn.hidden=true;
+  });
+  window.addEventListener("appinstalled",()=>{btn.hidden=true;deferred=null;});
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isSafari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent);
+  if(isIOS&&isSafari&&!standalone&&!localStorage.getItem("iosInstallHintDone")){
+    const hint=document.getElementById("iosHint");
+    hint.hidden=false;
+    document.getElementById("iosHintClose").addEventListener("click",()=>{
+      hint.hidden=true;
+      try{localStorage.setItem("iosInstallHintDone","1");}catch(err){}
+    });
+  }
+})();
 </script>
 </body>
 </html>
