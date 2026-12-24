@@ -54,7 +54,7 @@ section{display:none}section.active{display:block}
 .bannerTitle{font-size:21px;font-weight:900;letter-spacing:-.01em}
 .bannerLine{margin-top:9px;font-size:14.5px;color:#eef3df;font-weight:600}
 .bannerSub{margin-top:10px;font-size:14.5px;color:#fff;font-weight:700}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center}.filterSep{width:1px;height:24px;background:#c9d4ae;margin:0 2px}.badge.mainboard{background:#e3ecff;color:#274b9f}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center}.filterSep{width:1px;height:24px;background:#c9d4ae;margin:0 2px}.badge.mainboard{background:#274b9f;color:#fff}
 .chip{border:1px solid transparent;background:#fbfdf5;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 2px 8px rgba(70,100,30,.06)}
 .chip.active{background:#141a0d;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -67,7 +67,8 @@ section{display:none}section.active{display:block}
 .badge{display:inline-block;border-radius:999px;padding:5px 13px;font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
 .badge.apply{background:var(--green);color:#fff}
 .badge.skip{background:var(--red);color:#fff}
-.badge.sme{background:#fff3d6;color:#7a5200}
+.badge.sme{background:#b45309;color:#fff}
+.badge.board{font-size:13px;padding:7px 16px;letter-spacing:.08em;box-shadow:0 3px 10px rgba(16,20,8,.18)}
 .badge.rank{background:var(--ink);color:#fff}
 .badgeRow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .statusPill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;margin-top:9px;background:#fdf0d8;color:#a86a00}
@@ -412,7 +413,7 @@ function renderTabs(){
 }
 function ipoCard(i){
   const st=ipoStatus(i),today=istToday();
-  const meta=(i.bd==="sme"?"SME IPO":"Mainboard IPO")+" · "+fmtShort(i.open)+" – "+fmtShort(i.close)+" · Allotment "+fmtShort(i.allot)+" · Listing "+fmtShort(i.list);
+  const meta=fmtShort(i.open)+" – "+fmtShort(i.close)+" · Allotment "+fmtShort(i.allot)+" · Listing "+fmtShort(i.list);
   let retailInner;
   if(i.open&&today<i.open)retailInner=`<div class="retailValue notOpen">Not open yet</div>`;
   else if(i.ret!==null&&i.ret!==undefined)retailInner=`<div class="retailValue">${num(i.ret).toFixed(2).replace(/\.?0+$/,"")}<span class="x">x</span></div><div class="retailUpdated">${UPDATED_LABEL.replace("Updated: ","Updated ")}</div>`;
@@ -422,7 +423,7 @@ function ipoCard(i){
   return`<article class="card">
     <h3>${i.rank?"#"+i.rank+" ":""}${esc(i.n)}</h3>
     <div class="meta">${meta}</div>
-    <div class="badgeRow"><span class="badge ${i.v}">${i.v==="apply"?"APPLY":"SKIP"}</span><span class="badge ${i.bd==="sme"?"sme":"mainboard"}">${i.bd==="sme"?"SME":"MAINBOARD"}</span></div>
+    <div class="badgeRow"><span class="badge board ${i.bd==="sme"?"sme":"mainboard"}">${i.bd==="sme"?"SME IPO":"MAINBOARD IPO"}</span><span class="badge ${i.v}">${i.v==="apply"?"APPLY":"SKIP"}</span></div>
     <div><span class="statusPill ${st.cls}">${st.label}</span></div>
     <div class="retailBox"><div class="retailLabel">Retail Subscription · Yours</div>${retailInner}</div>
     <div class="miniRow">
