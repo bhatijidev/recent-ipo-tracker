@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "ipo-tracker-v2";
+const CACHE = "ipo-tracker-v3";
 const SHELL = [
   "./",
   "./index.html",
